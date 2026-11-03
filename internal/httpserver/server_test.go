@@ -43,29 +43,6 @@ func Test_setupRouter(t *testing.T) {
 	}
 }
 
-func Test_setupRouterLogsRegisteredHTTPEndpoints(t *testing.T) {
-	previousLogger := logger.Logger
-	var logOutput bytes.Buffer
-	logger.Logger = slog.New(slog.NewTextHandler(&logOutput, nil))
-	t.Cleanup(func() {
-		logger.Logger = previousLogger
-	})
-
-	if _, err := setupRouter("http://127.0.0.1"); err != nil {
-		t.Fatalf("setupRouter() returned an error: %v", err)
-	}
-
-	logs := logOutput.String()
-	for _, endpoint := range []string{"/", "/docs", "/metrics", "/mcp"} {
-		if !strings.Contains(logs, endpoint) {
-			t.Errorf("startup endpoint log does not contain %q: %s", endpoint, logs)
-		}
-	}
-	if strings.Contains(logs, "/api/") || strings.Contains(logs, "/openapi.json") {
-		t.Fatalf("startup endpoint log contains detailed routes: %s", logs)
-	}
-}
-
 func Test_setupRouterServesEmbeddedAssets(t *testing.T) {
 	router, err := setupRouter("http://127.0.0.1")
 	if err != nil {

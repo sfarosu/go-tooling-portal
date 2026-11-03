@@ -6,7 +6,7 @@ metadata:
   name: go-tooling-portal
 spec:
   ports:
-  - name: api
+  - name: http
     port: 8100
     protocol: TCP
     targetPort: 8100

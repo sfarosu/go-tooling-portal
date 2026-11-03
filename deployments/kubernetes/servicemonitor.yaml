@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: go-tooling-portal
+  labels:
+    app: go-tooling-portal
+spec:
+  selector:
+    matchLabels:
+      app: go-tooling-portal
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s

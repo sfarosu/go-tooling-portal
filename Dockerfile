@@ -1,4 +1,4 @@
-# Builder image
+### Builder image ###
 FROM golang:1.27 AS builder
 
 WORKDIR /go/src/go-tooling-portal
@@ -11,7 +11,7 @@ ENV GO111MODULE=on \
 RUN go mod download && \
     go build -o go-tooling-portal -ldflags "-X 'github.com/sfarosu/go-tooling-portal/internal/version.BuildDate=$(date '+%Y-%m-%d %H:%M:%S')'-X 'github.com/sfarosu/go-tooling-portal/internal/version.GitShortHash=$(git rev-parse --short HEAD)'"
 
-# Run image
+### Run image ###
 FROM alpine:3.24
 
 RUN apk add --no-cache tzdata

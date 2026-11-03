@@ -34,15 +34,16 @@ ___
 
 ### Docker compose
 
-- Run it with: `docker compose -f deployments/docker-compose/docker-compose.yaml up`
-- Stop it with: `docker compose -f deployments/docker-compose/docker-compose.yaml down`
-- Access it in your browser at: [http://localhost:8100](http://localhost:8100)
+- Start it in the background with: `docker compose -f deployments/docker-compose/docker-compose.yaml up -d`
+- Stop and remove it with: `docker compose -f deployments/docker-compose/docker-compose.yaml down`
+- Access it in your browser at: [http://127.0.0.1:8100](http://127.0.0.1:8100)
 
 ### Kubernetes
 
 - create the deployment: `kubectl create -f deployments/kubernetes/deployment.yaml`
 - create the svc: `kubectl create -f deployments/kubernetes/svc.yaml`
 - create your kubernetes/ingress or openshift/route
+- if Prometheus Operator is installed, create the ServiceMonitor: `kubectl create -f deployments/kubernetes/servicemonitor.yaml`
 
 ___
 

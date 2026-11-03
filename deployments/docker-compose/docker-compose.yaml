@@ -5,3 +5,10 @@ services:
     image: docker.io/sfarosu/go-tooling-portal:latest
     ports:
       - "8100:8100"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8100/api/version || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

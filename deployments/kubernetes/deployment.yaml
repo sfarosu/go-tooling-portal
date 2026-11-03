@@ -20,6 +20,27 @@ spec:
         imagePullPolicy: Always
         ports:
         - containerPort: 8100
+        startupProbe:
+          httpGet:
+            path: /api/version
+            port: 8100
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /api/version
+            port: 8100
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /api/version
+            port: 8100
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
         resources:
           requests:
             memory: "128Mi"

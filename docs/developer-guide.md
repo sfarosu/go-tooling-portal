@@ -8,7 +8,7 @@
 
 ## Run locally
 
-Install the Go version required by [`go.mod`](../go.mod) (currently Go 1.27.1), then clone and run the app:
+Install the Go version required by [`go.mod`](../go.mod), then clone and run the app:
 
 ```sh
 git clone https://github.com/sfarosu/go-tooling-portal.git

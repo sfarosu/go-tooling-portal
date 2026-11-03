@@ -24,7 +24,7 @@ func Init(level string) {
 		slogLevel = slog.LevelInfo
 	}
 
-	Logger = slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+	Logger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
 		Level:       slogLevel,
 		AddSource:   false,
 		ReplaceAttr: shortenTimestamp,

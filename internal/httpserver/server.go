@@ -25,8 +25,8 @@ import (
 
 // server timeouts and configuration values.
 const (
-	serverReadTimeout     = 5 * time.Second
-	serverWriteTimeout    = 10 * time.Second
+	serverReadTimeout     = 30 * time.Second
+	serverWriteTimeout    = 70 * time.Second
 	serverIdleTimeout     = 120 * time.Second
 	serverShutdownTimeout = 10 * time.Second
 )
@@ -59,7 +59,7 @@ func Start(addr string) {
 		os.Exit(1)
 	}
 
-	srv := setupServer(addr, requestIDMiddleware(loggingMiddleware(router)))
+	srv := setupServer(addr, requestBodyLimitMiddleware(requestIDMiddleware(loggingMiddleware(router))))
 
 	err = startupLogging(addr)
 	if err != nil {
@@ -139,11 +139,6 @@ func setupRouter(apiBaseURL string) (http.Handler, error) {
 
 	// Serve embedded static files and disable directory listing.
 	router.Handle("/", generalutil.DisableDirListing(webassets.Files)(http.FileServer(http.FS(webassets.Files))))
-
-	endpoints := []string{"/", "/docs", "/metrics", "/mcp"}
-	if logger.Logger != nil {
-		logger.Logger.Info("http-endpoints-registered", "endpoints", endpoints)
-	}
 
 	return apis.WrapHTMXValidationErrors(router), nil
 }
