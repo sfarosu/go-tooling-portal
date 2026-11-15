@@ -1,62 +1,28 @@
 /**
- * Initializes the search functionality for filtering and highlighting cards.
- *
- * - Finds the search input field with id "searchInput".
- * - Listens for input events on the search box.
- * - On each input event:
- *   - Converts the input value to lowercase for case-insensitive matching.
- *   - Iterates over all elements with the class "card".
- *   - For each card, checks if the card's title text includes the search filter.
- *     - If matched and filter is not empty:
- *       - Shows the card by setting its container's display style to default.
- *       - Highlights all occurrences of the matched text inside the card title using <mark> tags.
- *     - If not matched:
- *       - Hides the card by setting its container's display style to "none".
- *       - Removes any existing highlights from the card title.
- *   - If the input is empty:
- *       - Shows all cards and removes all highlights to reset the view.
+ * Filters landing-page tool tiles by title and highlights matching text.
  */
 function initSearch() {
   const input = document.getElementById('searchInput');
   if (!input) return;
 
   input.addEventListener('input', () => {
-    const filter = input.value.toLowerCase();
-    const cards = document.querySelectorAll('.card');
+    const filter = input.value.trim().toLowerCase();
+    const tiles = document.querySelectorAll('.tool-tile');
 
-    cards.forEach(card => {
-      const titleEl = card.querySelector('.card-title');
+    tiles.forEach(tile => {
+      const titleEl = tile.querySelector('.tool-tile-title');
+      if (!titleEl) return;
       const titleText = titleEl.textContent;
-      const titleLower = titleText.toLowerCase();
+      const matches = titleText.toLowerCase().includes(filter);
+      tile.hidden = !matches;
 
-      if (titleLower.includes(filter) && filter !== '') {
-        // Show card column
-        card.parentElement.style.display = '';
+      const escapedFilter = filter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = filter ? new RegExp(`(${escapedFilter})`, 'gi') : null;
+      titleEl.innerHTML = regex ? titleText.replace(regex, '<mark>$1</mark>') : titleText;
+    });
 
-        // Highlight matched part(s)
-        // Escape special regex characters in filter for safe usage
-        const escapedFilter = filter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-        // Create regex, global and case-insensitive
-        const regex = new RegExp(`(${escapedFilter})`, 'gi');
-
-        // Replace matched substring(s) with <mark>
-        const highlighted = titleText.replace(regex, '<mark>$1</mark>');
-        titleEl.innerHTML = highlighted;
-
-      } else {
-        // Hide card column
-        card.parentElement.style.display = 'none';
-
-        // Remove any existing highlights when hiding
-        titleEl.innerHTML = titleText;
-      }
-
-      // If input is empty, reset all highlights and show all cards
-      if (filter === '') {
-        card.parentElement.style.display = '';
-        titleEl.innerHTML = titleText;
-      }
+    document.querySelectorAll('.section-box').forEach(section => {
+      section.hidden = filter !== '' && !section.querySelector('.tool-tile:not([hidden])');
     });
   });
 }
