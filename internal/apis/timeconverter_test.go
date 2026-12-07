@@ -164,10 +164,10 @@ func TestTimeConverter_ResponseContainsAllFields(t *testing.T) {
 	}
 
 	var out struct {
-		Timezone                         string `json:"timezone"`
-		EpochToHuman                     bool   `json:"epochToHuman"`
-		CurrentUTCEpochTimeSeconds       int64  `json:"currentUTCEpochTimeSeconds"`
-		ConvertedEpochToHumanUTC         string `json:"convertedEpochToHumanUTC"`
+		Timezone                   string `json:"timezone"`
+		EpochToHuman               bool   `json:"epochToHuman"`
+		CurrentUTCEpochTimeSeconds int64  `json:"currentUTCEpochTimeSeconds"`
+		ConvertedEpochToHumanUTC   string `json:"convertedEpochToHumanUTC"`
 	}
 
 	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil {
