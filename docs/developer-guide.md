@@ -29,6 +29,8 @@ The web pages, stylesheets, scripts, and favicon are embedded in the Go binary, 
 
 ## Tests and coverage
 
+Pull requests and pushes run formatting, `go vet ./...`, and `go test ./...` in GitHub Actions.
+
 Run all Go tests with:
 
 ```sh
@@ -44,6 +46,8 @@ go test -coverprofile=coverage.out ./... -count=1
 Summarize coverage by function with `go tool cover -func=coverage.out`, or create a browsable report with `go tool cover -html=coverage.out`.
 
 ## API documentation
+
+For package responsibilities and the file map for each tool, see [Project Architecture](architecture.md).
 
 With the app running, open the interactive API documentation at [http://localhost:8100/docs](http://localhost:8100/docs). The OpenAPI specification is available at [http://localhost:8100/openapi.json](http://localhost:8100/openapi.json).
 

@@ -50,4 +50,5 @@ ___
 ## Docs
 
 - For setup, development, tests, and API documentation, see the [Developer Guide](docs/developer-guide.md).
+- For package responsibilities and tool file locations, see [Project Architecture](docs/architecture.md).
 - For versioning and release instructions, see the [Release Guide](docs/release-guide.md).

@@ -11,6 +11,10 @@ Go Tooling Portal is a self-hosted web app with developer utilities and an HTTP 
 - `internal/`: metrics, logging, request IDs, versioning, and shared utilities
 - `web/`: embedded HTML, CSS, JavaScript, and other static assets
 - `docs/`: developer and release guides
+- `bruno-collection/`: local HTTP API request collection
+- `deployments/`: Docker Compose and Kubernetes manifests
+
+See `docs/architecture.md` for the request flow and the file map for each tool.
 
 ## Request paths
 - Keep business logic in `internal/service/`; API, HTMX, and MCP layers should handle transport and presentation without duplicating tool logic.
@@ -30,6 +34,20 @@ Go Tooling Portal is a self-hosted web app with developer utilities and an HTTP 
 - Update `docs/developer-guide.md` when changing setup, runtime behavior, or API/MCP usage instructions.
 
 See `docs/developer-guide.md` for setup, testing, and API documentation.
+
+## Common task locations
+- Add or change tool behavior: start in `internal/service/<tool>.go`, then update its JSON API, HTMX API, web page, and MCP registration as applicable.
+- Change routing or middleware: `internal/httpserver/server.go` and `internal/httpserver/*middleware.go`.
+- Change an MCP schema or description: `internal/mcpserver/tools.go`; MCP tools proxy to `/api/*` and must remain aligned with the JSON API.
+- Change embedded UI assets: `web/*.html` and `web/assets/*`; `web/embed.go` controls embedded files.
+- Change metrics or logging: `internal/metrics/`, `internal/logger/`, and the relevant HTTP middleware.
+- Change version/build metadata: `internal/version/version.go` and `.goreleaser.yaml`.
+
+## Validation
+- Run the smallest relevant package tests first, for example `go test ./internal/service ./internal/apis ./internal/mcpserver`.
+- Run `go test ./...` before completing a change.
+- Run `go run .` for an end-to-end check; the local server listens on `:8100` by default.
+- Never run release targets or publish Git tags without an explicit release request.
 
 ## Safety
 - Never commit secrets, credentials, tokens, or real user data. Do not print secrets in logs or command output.
