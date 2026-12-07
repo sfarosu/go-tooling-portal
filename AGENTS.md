@@ -1,13 +1,12 @@
 # Repository Guide
 
 ## Project
-Go Tooling Portal is a self-hosted web app with developer utilities and an HTTP API. It uses Go and Huma for the API, HTMX for interactive pages, and Bootstrap for the UI. A stateless Streamable HTTP MCP server exposes tools by proxying to the JSON API. Web pages and assets are embedded in the Go binary.
+Go Tooling Portal is a self-hosted web app with developer utilities and an HTTP API. It uses Go and Huma for the API, HTMX for interactive pages, and Bootstrap for the UI. Huma's stateless Streamable HTTP MCP server exposes selected JSON API operations as tools. Web pages and assets are embedded in the Go binary.
 
 ## Layout
 - `internal/service/`: tool logic
 - `internal/apis/`: JSON API and HTMX handlers
 - `internal/httpserver/`: routing, middleware, and server lifecycle
-- `internal/mcpserver/`: MCP tools that proxy to the JSON API
 - `internal/`: metrics, logging, request IDs, versioning, and shared utilities
 - `web/`: embedded HTML, CSS, JavaScript, and other static assets
 - `docs/`: developer and release guides
@@ -20,8 +19,8 @@ See `docs/architecture.md` for the request flow and the file map for each tool.
 - Keep business logic in `internal/service/`; API, HTMX, and MCP layers should handle transport and presentation without duplicating tool logic.
 - JSON API handlers call the tool logic in `internal/service/` and return JSON for API clients. Keep Huma schemas and descriptions accurate when API inputs, outputs, or behavior change.
 - HTMX handlers return HTML fragments for the web UI. When a change affects a web interaction, update its handler or embedded page and relevant tests in the same change.
-- MCP tools proxy to the JSON API. Keep MCP input schemas and tool descriptions aligned with the API behavior they expose.
-- When adding or changing a JSON API operation exposed through MCP, update its MCP tool, input schema, and description in the same change. Add or update tests for both paths.
+- Huma MCP tools call selected JSON API operations directly. Keep each operation's schema and `withMCPTool` description accurate; do not mark HTMX operations as MCP tools.
+- When adding or changing a JSON API operation exposed through MCP, update its operation schema and MCP tool metadata, and test both API and MCP paths.
 - Web pages and assets are embedded in the binary through `web/embed.go`.
 
 ## Development
@@ -38,13 +37,13 @@ See `docs/developer-guide.md` for setup, testing, and API documentation.
 ## Common task locations
 - Add or change tool behavior: start in `internal/service/<tool>.go`, then update its JSON API, HTMX API, web page, and MCP registration as applicable.
 - Change routing or middleware: `internal/httpserver/server.go` and `internal/httpserver/*middleware.go`.
-- Change an MCP schema or description: `internal/mcpserver/tools.go`; MCP tools proxy to `/api/*` and must remain aligned with the JSON API.
+- Change MCP tool metadata: `withMCPTool` in `internal/apis/mcp.go` and the selected JSON operation registration; Huma derives tool schemas from operation schemas.
 - Change embedded UI assets: `web/*.html` and `web/assets/*`; `web/embed.go` controls embedded files.
 - Change metrics or logging: `internal/metrics/`, `internal/logger/`, and the relevant HTTP middleware.
 - Change version/build metadata: `internal/version/version.go` and `.goreleaser.yaml`.
 
 ## Validation
-- Run the smallest relevant package tests first, for example `go test ./internal/service ./internal/apis ./internal/mcpserver`.
+- Run the smallest relevant package tests first, for example `go test ./internal/service ./internal/apis ./internal/httpserver`.
 - Run `go test ./...` before completing a change.
 - Run `go run .` for an end-to-end check; the local server listens on `:8100` by default.
 - Never run release targets or publish Git tags without an explicit release request.

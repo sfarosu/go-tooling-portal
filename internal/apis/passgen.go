@@ -12,7 +12,7 @@ import (
 type PassgenInput struct {
 	// Body contains the main input fields for the password generation.
 	Body struct {
-		Length    int  `json:"length" example:"16" doc:"Password length" minLength:"1"`
+		Length    int  `json:"length" example:"16" doc:"Password length"`
 		Uppercase bool `json:"uppercase" example:"true" doc:"Include uppercase letters"`
 		Lowercase bool `json:"lowercase" example:"true" doc:"Include lowercase letters"`
 		Numbers   bool `json:"numbers" example:"true" doc:"Include digits"`
@@ -29,7 +29,7 @@ type PassgenOutput struct {
 
 // RegisterPassgen registers the /api/passgen endpoint
 func RegisterPassgen(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "generate-password",
 		Summary:       "Generate a random password (JSON)",
 		Description:   "Generates a random password using the selected character sets and returns it as JSON.",
@@ -45,7 +45,7 @@ func RegisterPassgen(api huma.API) {
 				Description: "Bad request - invalid input.",
 			},
 		},
-	}, func(ctx context.Context, input *PassgenInput) (*PassgenOutput, error) {
+	}, "Generate a random password with selected character sets."), func(ctx context.Context, input *PassgenInput) (*PassgenOutput, error) {
 		// Validate input
 		length := input.Body.Length
 		if length <= 0 {

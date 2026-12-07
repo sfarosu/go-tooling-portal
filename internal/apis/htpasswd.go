@@ -27,7 +27,7 @@ type HtpasswdOutput struct {
 
 // RegisterHtpasswd registers the /api/htpasswd endpoint with the given Huma API
 func RegisterHtpasswd(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "generate-htpasswd",
 		Summary:       "Generate an htpasswd entry (JSON)",
 		Description:   "Generates an Apache htpasswd entry for the supplied username, password, and supported hash algorithm.",
@@ -43,7 +43,7 @@ func RegisterHtpasswd(api huma.API) {
 				Description: "Bad request - invalid input.",
 			},
 		},
-	}, func(ctx context.Context, input *HtpasswdInput) (*HtpasswdOutput, error) {
+	}, "Generate an htpasswd entry using the selected hash algorithm."), func(ctx context.Context, input *HtpasswdInput) (*HtpasswdOutput, error) {
 		// Generate htpasswd
 		generatedHtPassword, err := service.GenerateHtpasswd(input.Body.Username, input.Body.Password, input.Body.Algorithm)
 		if err != nil {

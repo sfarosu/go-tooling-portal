@@ -4,17 +4,17 @@
 
 `main.go` parses `-addr` and `-verbosity`, initializes logging, and starts `internal/httpserver.Start`.
 
-`internal/httpserver/server.go` creates the Huma/OpenAPI router, registers JSON and HTMX endpoints, creates the MCP handler, adds metrics and MCP routes, and serves embedded web assets.
+`internal/httpserver/server.go` creates the Huma/OpenAPI router, attaches Huma's MCP handler, registers JSON and HTMX endpoints, adds metrics, and serves embedded web assets.
 
 ## Request flows
 
 ```text
 Web browser -> HTMX endpoint -> internal/apis/*htmx.go -> internal/service/*.go
 API client  -> JSON endpoint -> internal/apis/*.go       -> internal/service/*.go
-MCP client  -> /mcp           -> internal/mcpserver      -> local /api/* endpoint
+MCP client  -> /mcp           -> Huma MCP -> JSON Huma operation -> internal/service/*.go
 ```
 
-Keep business logic in `internal/service`. The API and HTMX handlers validate transport input, call the service, and format JSON or HTML. The MCP server proxies to JSON API endpoints and must not duplicate service logic.
+Keep business logic in `internal/service`. The API and HTMX handlers validate transport input, call the service, and format JSON or HTML. Huma exposes the selected JSON operations as MCP tools, so MCP calls share the same validation and service logic. HTMX operations are not MCP tools.
 
 ## Tool map
 
@@ -30,7 +30,7 @@ Keep business logic in `internal/service`. The API and HTMX handlers validate tr
 | URL | `urldecoder.go` | `urldecoder.go` | `urldecoderhtmx.go`, `web/urldecoder.html` | `url-decoder` |
 | Version | `internal/version/version.go` | `version.go` | `versionhtmx.go`, `web/index.html` | `get-version` |
 
-Service files are in `internal/service/`, transport handlers are in `internal/apis/`, and MCP registrations are in `internal/mcpserver/tools.go`.
+Service files are in `internal/service/`, transport handlers are in `internal/apis/`, and JSON operations are marked as MCP tools with `withMCPTool` in `internal/apis/mcp.go`.
 
 ## Adding or changing a tool
 
@@ -38,10 +38,10 @@ Service files are in `internal/service/`, transport handlers are in `internal/ap
 2. Add focused service tests in `internal/service/*_test.go`.
 3. Update or add the JSON Huma operation in `internal/apis`.
 4. Update or add the HTMX operation and web interaction if the UI is affected.
-5. Update the MCP input schema, description, HTTP method, and API path in `internal/mcpserver/tools.go`.
+5. For a JSON operation exposed through MCP, use `withMCPTool` to set its MCP tool name and description. Huma derives its input schema from the operation schema.
 6. Add focused tests for each transport path that was changed.
 
-For API behavior exposed through MCP, JSON API and MCP schemas must stay aligned. The existing pattern is to keep enum values, bounds, required fields, defaults, and operation names consistent.
+For API behavior exposed through MCP, keep the Huma operation schema accurate: it defines both the JSON API validation and MCP tool input schema. Avoid adding defaults or constraints that change API behavior just to customize an MCP schema.
 
 ## Web assets
 
@@ -53,8 +53,7 @@ For API behavior exposed through MCP, JSON API and MCP schemas must stay aligned
 - Structured logging: `internal/logger`
 - Request IDs: `internal/requestid`
 - Prometheus metrics: `internal/metrics`
-- MCP HTTP handler: `internal/mcpserver/server.go`
-- MCP tools and JSON API proxying: `internal/mcpserver/tools.go`
+- MCP transport and tool registration: Huma MCP attachment in `internal/httpserver/server.go`, with tool metadata in `internal/apis/mcp.go`
 - Build version metadata: `internal/version`
 
 ## Tests

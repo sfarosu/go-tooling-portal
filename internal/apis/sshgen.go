@@ -29,7 +29,7 @@ type SSHGenOutput struct {
 
 // RegisterSSHGen registers the /api/sshgen endpoint with the given Huma API
 func RegisterSSHGen(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "generate-ssh-key",
 		Summary:       "Generate an SSH key pair (JSON)",
 		Description:   "Generates an SSH key pair using the selected Ed25519, ECDSA, or RSA algorithm and returns the keys as JSON.",
@@ -45,7 +45,7 @@ func RegisterSSHGen(api huma.API) {
 				Description: "Bad request - invalid input.",
 			},
 		},
-	}, func(ctx context.Context, input *SSHGenInput) (*SSHGenOutput, error) {
+	}, "Generate an Ed25519, ECDSA, or RSA SSH key pair."), func(ctx context.Context, input *SSHGenInput) (*SSHGenOutput, error) {
 		// Validate input; notice we don't validate the ecdsaBits and rsaBits in SSHGenInput using enums as the user will select a single algorithm
 		algo := input.Body.Algorithm
 		ecdsaBits := input.Body.EcdsaBits

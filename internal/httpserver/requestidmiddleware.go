@@ -12,7 +12,7 @@ func requestIDMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestID := ""
 		mcpRequestID := r.Header.Get("MCP-Request-ID")
-		if r.URL.Path == "/mcp" {
+		if r.URL.Path == mcpPath {
 			requestID = uuid.NewString()
 			mcpRequestID = requestID
 		} else if _, err := uuid.Parse(mcpRequestID); err == nil {
@@ -23,9 +23,13 @@ func requestIDMiddleware(next http.Handler) http.Handler {
 		}
 
 		ctx := requestid.WithContext(r.Context(), requestID)
-		if r.URL.Path == "/mcp" || mcpRequestID == requestID {
+		if r.URL.Path == mcpPath || mcpRequestID == requestID {
 			ctx = requestid.WithMCPContext(ctx, requestID)
 			w.Header().Set("MCP-Request-ID", requestID)
+		}
+		if r.URL.Path == mcpPath {
+			r.Header.Set("MCP-Request-ID", requestID)
+			r.Header.Set("X-Request-ID", requestID)
 		}
 
 		r = r.WithContext(ctx)

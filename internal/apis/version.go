@@ -17,7 +17,7 @@ type VersionOutput struct {
 
 // RegisterVersion registers the /api/version endpoint with the given Huma API
 func RegisterVersion(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "get-version",
 		Summary:       "Get the application version (JSON)",
 		Description:   "Returns the running Go Tooling Portal application version as JSON.",
@@ -33,7 +33,7 @@ func RegisterVersion(api huma.API) {
 				Description: "The application version could not be retrieved.",
 			},
 		},
-	}, func(ctx context.Context, input *struct{}) (*VersionOutput, error) {
+	}, "Get the running application version."), func(ctx context.Context, input *struct{}) (*VersionOutput, error) {
 		if version.Version == "" {
 			logError(ctx, "internal server error, unable to retrieve api version information")
 			return nil, huma.Error500InternalServerError("internal server error, unable to retrieve api version information")

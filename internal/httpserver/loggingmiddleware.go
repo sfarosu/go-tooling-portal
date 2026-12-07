@@ -47,7 +47,7 @@ func loggingMiddleware(next http.Handler) http.Handler {
 
 		requestID := requestid.FromContext(r.Context())
 		component := "api"
-		if r.URL.Path == "/mcp" {
+		if r.URL.Path == mcpPath {
 			component = "mcp"
 		}
 		toolName := ""

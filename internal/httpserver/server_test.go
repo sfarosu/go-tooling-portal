@@ -2,15 +2,18 @@ package httpserver
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
-	"net"
 	"net/http"
 	"net/http/httptest"
+	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/sfarosu/go-tooling-portal/internal/logger"
 	"github.com/sfarosu/go-tooling-portal/internal/metrics"
 	"github.com/sfarosu/go-tooling-portal/internal/version"
@@ -24,10 +27,7 @@ func Test_setupRouter(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			router, err := setupRouter("http://127.0.0.1")
-			if err != nil {
-				t.Fatalf("setupRouter() returned an error: %v", err)
-			}
+			router := setupRouter()
 			if router == nil {
 				t.Fatal("setupRouter() returned nil")
 			}
@@ -44,10 +44,7 @@ func Test_setupRouter(t *testing.T) {
 }
 
 func Test_setupRouterServesEmbeddedAssets(t *testing.T) {
-	router, err := setupRouter("http://127.0.0.1")
-	if err != nil {
-		t.Fatalf("setupRouter() returned an error: %v", err)
-	}
+	router := setupRouter()
 	tests := []struct {
 		path         string
 		contentType  string
@@ -77,6 +74,325 @@ func Test_setupRouterServesEmbeddedAssets(t *testing.T) {
 			}
 		})
 	}
+}
+
+func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
+	previousLogger := logger.Logger
+	logger.Logger = slog.New(slog.NewTextHandler(io.Discard, nil))
+	t.Cleanup(func() {
+		logger.Logger = previousLogger
+	})
+
+	session := connectMCPTestClient(t, setupRouter())
+	tools, err := session.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("list MCP tools: %v", err)
+	}
+
+	wantNames := []string{
+		"base64-converter",
+		"format-converter",
+		"generate-htpasswd",
+		"generate-password",
+		"generate-ssh-key",
+		"get-version",
+		"json-pretty",
+		"time-converter",
+		"url-decoder",
+	}
+	gotNames := make([]string, 0, len(tools.Tools))
+	toolByName := make(map[string]*mcp.Tool, len(tools.Tools))
+	for i := range tools.Tools {
+		tool := tools.Tools[i]
+		gotNames = append(gotNames, tool.Name)
+		toolByName[tool.Name] = tool
+	}
+	sort.Strings(gotNames)
+	if strings.Join(gotNames, ",") != strings.Join(wantNames, ",") {
+		t.Fatalf("MCP tools = %v, want %v", gotNames, wantNames)
+	}
+
+	base64Properties := mcpToolProperties(t, toolByName["base64-converter"])
+	if got := mcpToolProperty(t, base64Properties, "input")["minLength"]; got != float64(1) {
+		t.Errorf("base64 input minLength = %v, want 1", got)
+	}
+	assertMCPToolEnum(t, mcpToolProperty(t, base64Properties, "operation"), "encode", "decode")
+	assertMCPToolEnum(t, mcpToolProperty(t, base64Properties, "format"), "standard", "url-compatible")
+
+	jsonProperties := mcpToolProperties(t, toolByName["json-pretty"])
+	spacesSchema := mcpToolProperty(t, jsonProperties, "spaces")
+	if got := spacesSchema["minimum"]; got != float64(0) {
+		t.Errorf("JSON spaces minimum = %v, want 0", got)
+	}
+
+	passwordProperties := mcpToolProperties(t, toolByName["generate-password"])
+	if got := mcpToolProperty(t, passwordProperties, "length")["type"]; got != "integer" {
+		t.Errorf("password length type = %v, want integer", got)
+	}
+
+	timeProperties := mcpToolProperties(t, toolByName["time-converter"])
+	assertMCPToolEnum(t, mcpToolProperty(t, timeProperties, "precision"), "seconds", "millis", "micros")
+	for _, field := range []string{"millisecond", "microsecond"} {
+		schema := mcpToolProperty(t, timeProperties, field)
+		if got := schema["minimum"]; got != float64(0) {
+			t.Errorf("time %s minimum = %v, want 0", field, got)
+		}
+		if got := schema["maximum"]; got != float64(999) {
+			t.Errorf("time %s maximum = %v, want 999", field, got)
+		}
+	}
+
+	for _, call := range []struct {
+		name string
+		args map[string]any
+	}{
+		{"base64-converter", map[string]any{"input": "abc", "operation": "encode", "format": "standard"}},
+		{"format-converter", map[string]any{"input": `{"hello":"world"}`}},
+		{"generate-htpasswd", map[string]any{"username": "alice", "password": "test-password", "algorithm": "apr1"}},
+		{"json-pretty", map[string]any{"input": `{"hello":"world"}`, "operation": "pretty", "spaces": 2}},
+		{"generate-password", map[string]any{"length": 16, "uppercase": true, "lowercase": true, "numbers": true, "symbols": true}},
+		{"generate-ssh-key", map[string]any{"algorithm": "ed25519", "email": "test@example.com"}},
+		{"time-converter", map[string]any{"epochToHumanMode": true, "humanToEpochMode": false, "epochTime": 0, "precision": "seconds", "year": 0, "month": 0, "day": 0, "hour": 0, "minute": 0, "second": 0, "timezone": "UTC"}},
+		{"url-decoder", map[string]any{"url": "https://example.com/foo?key=value"}},
+		{"get-version", map[string]any{}},
+	} {
+		result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: call.name, Arguments: call.args})
+		if err != nil {
+			t.Errorf("call MCP tool %q: %v", call.name, err)
+			continue
+		}
+		if result.IsError {
+			t.Errorf("MCP tool %q returned an error", call.name)
+		}
+	}
+
+	for _, call := range []struct {
+		name string
+		args map[string]any
+	}{
+		{"base64-converter", map[string]any{"input": "not-base64!", "operation": "decode", "format": "standard"}},
+		{"generate-password", map[string]any{"length": 16, "uppercase": false, "lowercase": false, "numbers": false, "symbols": false}},
+		{"generate-ssh-key", map[string]any{"algorithm": "ecdsa"}},
+	} {
+		result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: call.name, Arguments: call.args})
+		if err != nil {
+			t.Errorf("call invalid MCP tool %q: %v", call.name, err)
+			continue
+		}
+		if !result.IsError {
+			t.Errorf("invalid MCP tool call %q was not returned as an error", call.name)
+		}
+	}
+}
+
+func Test_mcpToolCallsPreserveRequestIDsAndAPIRequestMetrics(t *testing.T) {
+	previousLogger := logger.Logger
+	var logOutput bytes.Buffer
+	logger.Logger = slog.New(slog.NewTextHandler(&logOutput, nil))
+	t.Cleanup(func() {
+		logger.Logger = previousLogger
+	})
+
+	handler := requestBodyLimitMiddleware(requestIDMiddleware(loggingMiddleware(setupRouter())))
+	session := connectMCPTestClient(t, handler)
+	before := apiRequestMetricValue(t, "/api/base64converter")
+	beforeErrors := mcpToolErrorMetricValue(t, "base64-converter")
+	beforePasswordErrors := mcpToolErrorMetricValue(t, "generate-password")
+	logStart := logOutput.Len()
+
+	success, err := session.CallTool(context.Background(), &mcp.CallToolParams{
+		Name: "generate-password",
+		Arguments: map[string]any{
+			"length":    16,
+			"uppercase": true,
+			"lowercase": true,
+			"numbers":   true,
+			"symbols":   true,
+		},
+	})
+	if err != nil {
+		t.Fatalf("call generate-password: %v", err)
+	}
+	if success.IsError {
+		t.Fatal("valid password generation returned an MCP tool error")
+	}
+
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{
+		Name: "base64-converter",
+		Arguments: map[string]any{
+			"input":     "not-base64!",
+			"operation": "decode",
+			"format":    "standard",
+		},
+	})
+	if err != nil {
+		t.Fatalf("call base64-converter with invalid input: %v", err)
+	}
+	if !result.IsError {
+		t.Fatal("invalid Base64 input was not returned as an MCP tool error")
+	}
+
+	logs := logOutput.String()[logStart:]
+	var mcpRequestID, apiRequestID string
+	var passwordRequestID, passwordOutcome, passwordStatus string
+	var base64Outcome, base64Status string
+	for _, line := range strings.Split(logs, "\n") {
+		switch {
+		case strings.Contains(line, "msg=mcp-incoming-request") && strings.Contains(line, "tool-name=base64-converter"):
+			mcpRequestID = logField(line, "request-id")
+		case strings.Contains(line, "msg=mcp-incoming-request") && strings.Contains(line, "tool-name=generate-password"):
+			passwordRequestID = logField(line, "request-id")
+		case strings.Contains(line, `msg="failed to process base64 conversion"`):
+			apiRequestID = logField(line, "request-id")
+		case strings.Contains(line, "msg=mcp-tool-completed") && strings.Contains(line, "tool-name=generate-password"):
+			passwordOutcome = logField(line, "outcome")
+			passwordStatus = logField(line, "status")
+			if got := logField(line, "request-id"); got != passwordRequestID {
+				t.Errorf("password tool completion request ID = %q, want %q", got, passwordRequestID)
+			}
+		case strings.Contains(line, "msg=mcp-tool-completed") && strings.Contains(line, "tool-name=base64-converter"):
+			base64Outcome = logField(line, "outcome")
+			base64Status = logField(line, "status")
+			if got := logField(line, "request-id"); got != mcpRequestID {
+				t.Errorf("Base64 tool completion request ID = %q, want %q", got, mcpRequestID)
+			}
+		}
+	}
+	if mcpRequestID == "" || apiRequestID != mcpRequestID {
+		t.Fatalf("MCP request ID %q was not propagated to the API handler log (%q): %s", mcpRequestID, apiRequestID, logs)
+	}
+	if passwordRequestID == "" || passwordOutcome != "success" || passwordStatus != "200" {
+		t.Errorf("successful password tool completion = request-id %q, outcome %q, status %q; logs: %s", passwordRequestID, passwordOutcome, passwordStatus, logs)
+	}
+	if base64Outcome != "error" || base64Status != "400" {
+		t.Errorf("failed Base64 tool completion = outcome %q, status %q; logs: %s", base64Outcome, base64Status, logs)
+	}
+	if got := apiRequestMetricValue(t, "/api/base64converter"); got != before+1 {
+		t.Errorf("base64 API request metric = %v, want %v after one MCP call", got, before+1)
+	}
+	if got := mcpToolErrorMetricValue(t, "base64-converter"); got != beforeErrors+1 {
+		t.Errorf("Base64 MCP tool error metric = %v, want %v after one failed tool call", got, beforeErrors+1)
+	}
+	if got := mcpToolErrorMetricValue(t, "generate-password"); got != beforePasswordErrors {
+		t.Errorf("password MCP tool error metric = %v, want %v after a successful tool call", got, beforePasswordErrors)
+	}
+}
+
+func connectMCPTestClient(t *testing.T, handler http.Handler) *mcp.ClientSession {
+	t.Helper()
+
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+
+	client := mcp.NewClient(&mcp.Implementation{Name: "test-client", Version: "1.0.0"}, nil)
+	session, err := client.Connect(context.Background(), &mcp.StreamableClientTransport{
+		Endpoint:             server.URL + "/mcp",
+		DisableStandaloneSSE: true,
+	}, nil)
+	if err != nil {
+		t.Fatalf("connect MCP client: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := session.Close(); err != nil {
+			t.Errorf("close MCP session: %v", err)
+		}
+	})
+	return session
+}
+
+func mcpToolProperties(t *testing.T, tool *mcp.Tool) map[string]any {
+	t.Helper()
+	if tool == nil {
+		t.Fatal("expected MCP tool was not registered")
+	}
+	schema, ok := tool.InputSchema.(map[string]any)
+	if !ok {
+		t.Fatalf("MCP tool %q input schema has type %T, want map[string]any", tool.Name, tool.InputSchema)
+	}
+	properties, ok := schema["properties"].(map[string]any)
+	if !ok {
+		t.Fatalf("MCP tool %q properties have type %T, want map[string]any", tool.Name, schema["properties"])
+	}
+	return properties
+}
+
+func mcpToolProperty(t *testing.T, properties map[string]any, name string) map[string]any {
+	t.Helper()
+	property, ok := properties[name].(map[string]any)
+	if !ok {
+		t.Fatalf("MCP tool property %q has type %T, want map[string]any", name, properties[name])
+	}
+	return property
+}
+
+func assertMCPToolEnum(t *testing.T, property map[string]any, want ...string) {
+	t.Helper()
+	enum, ok := property["enum"].([]any)
+	if !ok || len(enum) != len(want) {
+		t.Fatalf("MCP tool enum = %v, want %v", property["enum"], want)
+	}
+	for i := range want {
+		if enum[i] != want[i] {
+			t.Errorf("MCP tool enum = %v, want %v", enum, want)
+			return
+		}
+	}
+}
+
+func apiRequestMetricValue(t *testing.T, endpoint string) float64 {
+	t.Helper()
+
+	recorder := httptest.NewRecorder()
+	metrics.Handler().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	for _, line := range strings.Split(recorder.Body.String(), "\n") {
+		if !strings.HasPrefix(line, "go_tooling_portal_api_requests_total{") || !strings.Contains(line, `endpoint="`+endpoint+`"`) {
+			continue
+		}
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			break
+		}
+		value, err := strconv.ParseFloat(fields[len(fields)-1], 64)
+		if err != nil {
+			t.Fatalf("parse API request metric %q: %v", line, err)
+		}
+		return value
+	}
+	t.Fatalf("API request metric for %q not found", endpoint)
+	return 0
+}
+
+func mcpToolErrorMetricValue(t *testing.T, tool string) float64 {
+	t.Helper()
+
+	recorder := httptest.NewRecorder()
+	metrics.Handler().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	for _, line := range strings.Split(recorder.Body.String(), "\n") {
+		if !strings.HasPrefix(line, "go_tooling_portal_mcp_tool_errors_total{") || !strings.Contains(line, `tool="`+tool+`"`) {
+			continue
+		}
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			break
+		}
+		value, err := strconv.ParseFloat(fields[len(fields)-1], 64)
+		if err != nil {
+			t.Fatalf("parse MCP tool error metric %q: %v", line, err)
+		}
+		return value
+	}
+	t.Fatalf("MCP tool error metric for %q not found", tool)
+	return 0
+}
+
+func logField(line, name string) string {
+	for _, field := range strings.Fields(line) {
+		key, value, ok := strings.Cut(field, "=")
+		if ok && key == name {
+			return value
+		}
+	}
+	return ""
 }
 
 func Test_requestMetricsCountAPIEndpointsAndMCPTools(t *testing.T) {
@@ -120,10 +436,7 @@ func Test_requestMetricsCountAPIEndpointsAndMCPTools(t *testing.T) {
 }
 
 func Test_setupRouterInitializesCountersForEveryAPIEndpoint(t *testing.T) {
-	router, err := setupRouter("http://127.0.0.1")
-	if err != nil {
-		t.Fatalf("setupRouter() returned an error: %v", err)
-	}
+	router := setupRouter()
 
 	openAPIResponse := httptest.NewRecorder()
 	router.ServeHTTP(openAPIResponse, httptest.NewRequest(http.MethodGet, "/openapi.json", nil))
@@ -155,10 +468,7 @@ func Test_requestIDCorrelatesHandlerAndCompletionLogs(t *testing.T) {
 		logger.Logger = previousLogger
 	})
 
-	router, err := setupRouter("http://127.0.0.1")
-	if err != nil {
-		t.Fatalf("setupRouter() returned an error: %v", err)
-	}
+	router := setupRouter()
 	handler := requestIDMiddleware(loggingMiddleware(router))
 	req := httptest.NewRequest(http.MethodPost, "/api/formatconverter", strings.NewReader(`{"input":"not: [valid"}`))
 	req.Header.Set("Content-Type", "application/json")
@@ -207,10 +517,7 @@ func Test_mcpRequestLogsIdentifyMCPComponent(t *testing.T) {
 		logger.Logger = previousLogger
 	})
 
-	router, err := setupRouter("http://127.0.0.1")
-	if err != nil {
-		t.Fatalf("setupRouter() returned an error: %v", err)
-	}
+	router := setupRouter()
 	handler := requestIDMiddleware(loggingMiddleware(router))
 	req := httptest.NewRequest(http.MethodGet, "/mcp", nil)
 	rr := httptest.NewRecorder()
@@ -243,10 +550,7 @@ func Test_directAPIRequestUsesOneRequestIDAcrossLogs(t *testing.T) {
 		logger.Logger = previousLogger
 	})
 
-	router, err := setupRouter("http://127.0.0.1")
-	if err != nil {
-		t.Fatalf("setupRouter() returned an error: %v", err)
-	}
+	router := setupRouter()
 	handler := requestIDMiddleware(loggingMiddleware(router))
 	req := httptest.NewRequest(http.MethodGet, "/api/version", nil)
 	rr := httptest.NewRecorder()
@@ -272,10 +576,7 @@ func Test_directAPIRequestUsesOneRequestIDAcrossLogs(t *testing.T) {
 }
 
 func Test_setupRouterOpenAPIDocumentation(t *testing.T) {
-	router, err := setupRouter("http://127.0.0.1")
-	if err != nil {
-		t.Fatalf("setupRouter() returned an error: %v", err)
-	}
+	router := setupRouter()
 	req := httptest.NewRequest(http.MethodGet, "/openapi.json", nil)
 	rr := httptest.NewRecorder()
 	router.ServeHTTP(rr, req)
@@ -379,41 +680,6 @@ func Test_setupServer(t *testing.T) {
 			}
 			if srv.IdleTimeout != serverIdleTimeout {
 				t.Errorf("setupServer() IdleTimeout = [%v], want [%v]", srv.IdleTimeout, serverIdleTimeout)
-			}
-		})
-	}
-}
-
-func Test_mcpAPIBaseURLUsesReachableLoopback(t *testing.T) {
-	tests := []struct {
-		name string
-		addr net.Addr
-		want string
-	}{
-		{
-			name: "IPv4 wildcard",
-			addr: &net.TCPAddr{IP: net.IPv4zero, Port: 8100},
-			want: "http://127.0.0.1:8100",
-		},
-		{
-			name: "IPv6 wildcard",
-			addr: &net.TCPAddr{IP: net.IPv6zero, Port: 8100},
-			want: "http://[::1]:8100",
-		},
-		{
-			name: "loopback",
-			addr: &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 8100},
-			want: "http://127.0.0.1:8100",
-		},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			got, err := mcpAPIBaseURL(test.addr)
-			if err != nil {
-				t.Fatalf("mcpAPIBaseURL() error = %v", err)
-			}
-			if got != test.want {
-				t.Fatalf("mcpAPIBaseURL() = %q, want %q", got, test.want)
 			}
 		})
 	}

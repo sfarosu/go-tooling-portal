@@ -25,7 +25,7 @@ type URLDecoderOutput struct {
 
 // RegisterURLDecoder registers the /api/urldecoder endpoint.
 func RegisterURLDecoder(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "url-decoder",
 		Summary:       "Parse and decode a URL (JSON)",
 		Description:   "Parses a URL and returns its components and decoded query parameters in a YAML string inside a JSON response.",
@@ -37,7 +37,7 @@ func RegisterURLDecoder(api huma.API) {
 			"200": {Description: "JSON response containing decoded URL components as YAML."},
 			"400": {Description: "Bad request - invalid URL."},
 		},
-	}, func(ctx context.Context, input *URLDecoderInput) (*URLDecoderOutput, error) {
+	}, "Parse a URL and decode its components and query parameters."), func(ctx context.Context, input *URLDecoderInput) (*URLDecoderOutput, error) {
 		result, err := service.URLDecode(input.Body.URL)
 		if err != nil {
 			if logger.Logger != nil {

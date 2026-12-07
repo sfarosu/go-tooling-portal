@@ -27,7 +27,7 @@ type JsonPrettyOutput struct {
 
 // RegisterJsonPretty registers the /api/jsonpretty endpoint
 func RegisterJsonPretty(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "json-pretty",
 		Summary:       "Format or minify JSON (JSON)",
 		Description:   "Formats JSON with the requested indentation or minifies it, returning the result as JSON.",
@@ -43,7 +43,7 @@ func RegisterJsonPretty(api huma.API) {
 				Description: "Bad request, invalid input.",
 			},
 		},
-	}, func(ctx context.Context, input *JsonPrettyInput) (*JsonPrettyOutput, error) {
+	}, "Format or minify JSON."), func(ctx context.Context, input *JsonPrettyInput) (*JsonPrettyOutput, error) {
 		op := input.Body.Operation
 		if op == "unpretty" {
 			// Unpretty (minify) JSON

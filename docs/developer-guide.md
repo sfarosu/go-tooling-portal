@@ -51,7 +51,9 @@ For package responsibilities and the file map for each tool, see [Project Archit
 
 With the app running, open the interactive API documentation at [http://localhost:8100/docs](http://localhost:8100/docs). The OpenAPI specification is available at [http://localhost:8100/openapi.json](http://localhost:8100/openapi.json).
 
-The stateless Streamable HTTP MCP endpoint is available at `http://localhost:8100/mcp`. It exposes tools for the JSON API operations and proxies calls through the app's HTTP API; HTMX endpoints are not exposed as MCP tools.
+The stateless Streamable HTTP MCP endpoint is available at `http://localhost:8100/mcp`. Huma exposes the selected JSON API operations as MCP tools, using the same operation schemas and handlers as the JSON API. HTMX endpoints are not exposed as MCP tools.
+
+MCP tool executions emit `mcp-tool-completed` logs with the tool name, outcome, and status; these completion logs do not include tool arguments or generated output.
 
 Prometheus metrics are exposed at `http://localhost:8100/metrics`.
 

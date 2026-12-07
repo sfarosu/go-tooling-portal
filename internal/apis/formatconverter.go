@@ -25,7 +25,7 @@ type FormatConverterOutput struct {
 
 // RegisterFormatConverter registers the /api/formatconverter endpoint with the given Huma API
 func RegisterFormatConverter(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "format-converter",
 		Summary:       "Convert JSON and YAML (JSON)",
 		Description:   "Converts JSON input to YAML or YAML input to JSON and returns the converted result as JSON.",
@@ -41,7 +41,7 @@ func RegisterFormatConverter(api huma.API) {
 				Description: "Bad request - invalid input.",
 			},
 		},
-	}, func(ctx context.Context, input *FormatConverterInput) (*FormatConverterOutput, error) {
+	}, "Convert a JSON string to YAML or a YAML string to JSON."), func(ctx context.Context, input *FormatConverterInput) (*FormatConverterOutput, error) {
 		// Process format conversion
 		formatConversion, err := service.FormatConvert(input.Body.Input)
 		if err != nil {

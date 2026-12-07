@@ -30,14 +30,23 @@ var (
 			Namespace: namespace,
 			Subsystem: "mcp",
 			Name:      "tool_calls_total",
-			Help:      "Total number of completed MCP tool calls.",
+			Help:      "Total number of MCP tool call requests.",
+		},
+		[]string{"hostname", "service", "tool"},
+	)
+	MCPToolErrorsTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Namespace: namespace,
+			Subsystem: "mcp",
+			Name:      "tool_errors_total",
+			Help:      "Total number of MCP tool executions whose API operation returned an HTTP error status.",
 		},
 		[]string{"hostname", "service", "tool"},
 	)
 )
 
 func init() {
-	registry.MustRegister(APIRequestsTotal, MCPToolCallsTotal)
+	registry.MustRegister(APIRequestsTotal, MCPToolCallsTotal, MCPToolErrorsTotal)
 }
 
 // RecordAPIRequest increments the request counter for an API endpoint.
@@ -62,6 +71,12 @@ func RecordMCPToolCall(tool string) {
 // InitializeMCPTool creates a zero-valued counter series for a registered MCP tool.
 func InitializeMCPTool(tool string) {
 	MCPToolCallsTotal.WithLabelValues(hostname, service, tool).Add(0)
+	MCPToolErrorsTotal.WithLabelValues(hostname, service, tool).Add(0)
+}
+
+// RecordMCPToolError increments the error counter for an MCP tool.
+func RecordMCPToolError(tool string) {
+	MCPToolErrorsTotal.WithLabelValues(hostname, service, tool).Inc()
 }
 
 // Handler exposes the registered metrics in Prometheus text format.

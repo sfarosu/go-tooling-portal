@@ -8,15 +8,17 @@ import (
 	"os"
 	"os/signal"
 	"runtime"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
+	humamcp "github.com/danielgtaylor/huma/v2/mcp"
 	"github.com/sfarosu/go-tooling-portal/internal/apis"
 	"github.com/sfarosu/go-tooling-portal/internal/logger"
-	"github.com/sfarosu/go-tooling-portal/internal/mcpserver"
 	"github.com/sfarosu/go-tooling-portal/internal/metrics"
+	"github.com/sfarosu/go-tooling-portal/internal/requestid"
 	"github.com/sfarosu/go-tooling-portal/internal/util/generalutil"
 	"github.com/sfarosu/go-tooling-portal/internal/version"
 	webassets "github.com/sfarosu/go-tooling-portal/web"
@@ -29,6 +31,7 @@ const (
 	serverWriteTimeout    = 70 * time.Second
 	serverIdleTimeout     = 120 * time.Second
 	serverShutdownTimeout = 10 * time.Second
+	mcpPath               = "/mcp"
 )
 
 // Start initializes and runs the HTTP server, sets up routing, logging, and handles graceful shutdown
@@ -45,19 +48,7 @@ func Start(addr string) {
 		os.Exit(1)
 	}
 
-	apiBaseURL, err := mcpAPIBaseURL(listener.Addr())
-	if err != nil {
-		_ = listener.Close()
-		logger.Logger.Error("error determining MCP API address", "address", listener.Addr(), "error", err)
-		os.Exit(1)
-	}
-
-	router, err := setupRouter(apiBaseURL)
-	if err != nil {
-		_ = listener.Close()
-		logger.Logger.Error("error setting up router", "error", err)
-		os.Exit(1)
-	}
+	router := setupRouter()
 
 	srv := setupServer(addr, requestBodyLimitMiddleware(requestIDMiddleware(loggingMiddleware(router))))
 
@@ -87,7 +78,7 @@ func Start(addr string) {
 }
 
 // setupRouter configures the HTTP router, registers the API endpoints, and static file serving
-func setupRouter(apiBaseURL string) (http.Handler, error) {
+func setupRouter() http.Handler {
 	router := http.NewServeMux()
 
 	// Register API endpoints
@@ -104,7 +95,13 @@ func setupRouter(apiBaseURL string) (http.Handler, error) {
 		{Name: "URL Decoder", Description: "Parse URLs and decode their components and query parameters."},
 		{Name: "API Version", Description: "Retrieve the running application version."},
 	}
-	humaAPI := humago.New(router, humaConfig)
+	humaAPI, _ := humamcp.Attach(humago.New(router, humaConfig), humamcp.Options{
+		Name:           "go-tooling-portal",
+		Version:        version.Version,
+		Path:           mcpPath,
+		ForwardHeaders: []string{"X-Request-ID", "MCP-Request-ID"},
+	})
+	humaAPI.UseMiddleware(propagateRequestIDs)
 	apis.RegisterBase64Converter(humaAPI)
 	apis.RegisterBase64ConverterHtmx(humaAPI)
 	apis.RegisterFormatConverter(humaAPI)
@@ -130,34 +127,98 @@ func setupRouter(apiBaseURL string) (http.Handler, error) {
 	}
 	metrics.InitializeAPIEndpoints(apiEndpoints)
 
-	mcpHandler, err := mcpserver.NewHandler(apiBaseURL)
-	if err != nil {
-		return nil, fmt.Errorf("create MCP handler: %w", err)
-	}
-	router.Handle("/mcp", mcpHandler)
 	router.Handle("/metrics", metrics.Handler())
 
 	// Serve embedded static files and disable directory listing.
 	router.Handle("/", generalutil.DisableDirListing(webassets.Files)(http.FileServer(http.FS(webassets.Files))))
 
-	return apis.WrapHTMXValidationErrors(router), nil
+	return explainMCPGET(apis.WrapHTMXValidationErrors(router))
 }
 
-func mcpAPIBaseURL(addr net.Addr) (string, error) {
-	tcpAddr, ok := addr.(*net.TCPAddr)
-	if !ok {
-		return "", fmt.Errorf("expected TCP listener address, got %T", addr)
-	}
+func explainMCPGET(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == mcpPath && r.Method == http.MethodGet {
+			w.Header().Set("Allow", http.MethodPost)
+			http.Error(
+				w,
+				"This is an MCP Streamable HTTP endpoint, not a web page. Use an MCP client that sends JSON-RPC POST requests with Content-Type: application/json and Accept: application/json, text/event-stream. MCP-Protocol-Version is required after initialization.",
+				http.StatusMethodNotAllowed,
+			)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
 
-	ip := tcpAddr.IP
-	if ip == nil || ip.IsUnspecified() {
-		if ip != nil && ip.To4() == nil {
-			ip = net.IPv6loopback
-		} else {
-			ip = net.IPv4(127, 0, 0, 1)
+type humaContext interface {
+	huma.Context
+}
+
+type humaContextWithRequestIDs struct {
+	humaContext
+	requestContext context.Context
+}
+
+func (c humaContextWithRequestIDs) Context() context.Context {
+	return c.requestContext
+}
+
+func propagateRequestIDs(ctx huma.Context, next func(huma.Context)) {
+	started := time.Now()
+	requestContext := ctx.Context()
+	requestID := requestid.FromContext(requestContext)
+	mcpRequestID := requestid.MCPFromContext(requestContext)
+	internalMCPCall := requestID == "" && mcpRequestID == "" && ctx.Header("MCP-Request-ID") != ""
+	if requestID == "" {
+		if id := ctx.Header("X-Request-ID"); id != "" {
+			requestID = id
+			requestContext = requestid.WithContext(requestContext, id)
 		}
 	}
-	return "http://" + net.JoinHostPort(ip.String(), fmt.Sprint(tcpAddr.Port)), nil
+	if mcpRequestID == "" {
+		if id := ctx.Header("MCP-Request-ID"); id != "" {
+			requestContext = requestid.WithMCPContext(requestContext, id)
+		}
+	}
+
+	next(humaContextWithRequestIDs{
+		humaContext:    ctx,
+		requestContext: requestContext,
+	})
+
+	if internalMCPCall {
+		if strings.HasPrefix(ctx.Operation().Path, "/api/") {
+			metrics.RecordAPIRequest(ctx.Operation().Path)
+		}
+		logMCPToolCompletion(ctx, requestID, started)
+	}
+}
+
+func logMCPToolCompletion(ctx huma.Context, requestID string, started time.Time) {
+	operation := ctx.Operation()
+	status := ctx.Status()
+	outcome := "success"
+	if status >= http.StatusBadRequest {
+		outcome = "error"
+		metrics.RecordMCPToolError(operation.OperationID)
+	}
+
+	args := []any{
+		"request-id", requestID,
+		"tool-name", operation.OperationID,
+		"endpoint", operation.Path,
+		"status", status,
+		"outcome", outcome,
+		"duration", time.Since(started).String(),
+	}
+	switch {
+	case status >= http.StatusInternalServerError:
+		logger.Logger.Error("mcp-tool-completed", args...)
+	case status >= http.StatusBadRequest:
+		logger.Logger.Warn("mcp-tool-completed", args...)
+	default:
+		logger.Logger.Info("mcp-tool-completed", args...)
+	}
 }
 
 // setupServer creates and configures the HTTP server.

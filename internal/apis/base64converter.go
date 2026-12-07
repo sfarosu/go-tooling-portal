@@ -27,7 +27,7 @@ type Base64ConverterOutput struct {
 
 // RegisterBase64Converter registers the /api/base64converter endpoint with the given Huma API
 func RegisterBase64Converter(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "base64-converter",
 		Summary:       "Encode or decode Base64 (JSON)",
 		Description:   "Encodes or decodes a string using standard or URL-safe Base64 and returns the result as JSON.",
@@ -43,7 +43,7 @@ func RegisterBase64Converter(api huma.API) {
 				Description: "Bad request - invalid input.",
 			},
 		},
-	}, func(ctx context.Context, input *Base64ConverterInput) (*Base64ConverterOutput, error) {
+	}, "Encode or decode Base64 using standard or URL-safe encoding."), func(ctx context.Context, input *Base64ConverterInput) (*Base64ConverterOutput, error) {
 		// Perform base64 conversion
 		base64Conversion, err := service.Base64Convert(input.Body.Input, input.Body.Operation, input.Body.Format)
 		if err != nil {

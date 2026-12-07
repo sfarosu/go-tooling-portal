@@ -51,7 +51,7 @@ type TimeConverterOutput struct {
 
 // RegisterTimeConverter registers the /api/timeconverter endpoint with the given Huma API
 func RegisterTimeConverter(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withMCPTool(huma.Operation{
 		OperationID:   "time-converter",
 		Summary:       "Convert epoch and human-readable time (JSON)",
 		Description:   "Converts an epoch timestamp to a date and time, or a date and time to an epoch timestamp, using the selected IANA timezone.",
@@ -67,7 +67,7 @@ func RegisterTimeConverter(api huma.API) {
 				Description: "Bad request - invalid input.",
 			},
 		},
-	}, func(ctx context.Context, input *TimeConverterInput) (*TimeConverterOutput, error) {
+	}, "Convert between epoch timestamps and human-readable time in an IANA timezone."), func(ctx context.Context, input *TimeConverterInput) (*TimeConverterOutput, error) {
 		// Create service request from input
 		req := &service.TimeConvertRequest{
 			EpochToHumanMode: input.Body.EpochToHumanMode,
