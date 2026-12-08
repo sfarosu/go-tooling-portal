@@ -13,8 +13,8 @@ import (
 type TimeConverterInput struct {
 	// Body contains the main input fields for the time conversion.
 	Body struct {
-		EpochToHumanMode bool   `json:"epochToHumanMode" doc:"Convert from epoch to human time" enum:"true,false"`
-		HumanToEpochMode bool   `json:"humanToEpochMode" doc:"Convert from human to epoch time" enum:"true,false"`
+		EpochToHumanMode bool   `json:"epochToHumanMode,omitempty" doc:"Convert from epoch to human time" enum:"true,false"`
+		HumanToEpochMode bool   `json:"humanToEpochMode,omitempty" doc:"Convert from human to epoch time" enum:"true,false"`
 		EpochTime        int64  `json:"epochTime" doc:"Epoch timestamp in the specified precision"`
 		Precision        string `json:"precision,omitempty" doc:"Epoch timestamp unit" enum:"seconds,millis,micros"`
 		Year             int    `json:"year" doc:"Year for human time conversion"`

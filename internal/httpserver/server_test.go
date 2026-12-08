@@ -129,9 +129,25 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 	if got := mcpToolProperty(t, passwordProperties, "length")["type"]; got != "integer" {
 		t.Errorf("password length type = %v, want integer", got)
 	}
+	passwordSchema := toolByName["generate-password"].InputSchema.(map[string]any)
+	required, ok := passwordSchema["required"].([]any)
+	if !ok || len(required) != 1 || required[0] != "length" {
+		t.Errorf("generate-password required fields = %v, want only length", passwordSchema["required"])
+	}
 
 	timeProperties := mcpToolProperties(t, toolByName["time-converter"])
 	assertMCPToolEnum(t, mcpToolProperty(t, timeProperties, "precision"), "seconds", "millis", "micros")
+	timeSchema := toolByName["time-converter"].InputSchema.(map[string]any)
+	timeRequired, ok := timeSchema["required"].([]any)
+	timeRequiredSet := make(map[string]bool, len(timeRequired))
+	for _, field := range timeRequired {
+		if name, ok := field.(string); ok {
+			timeRequiredSet[name] = true
+		}
+	}
+	if !ok || !timeRequiredSet["timezone"] || timeRequiredSet["epochToHumanMode"] || timeRequiredSet["humanToEpochMode"] {
+		t.Errorf("time-converter required fields = %v, want timezone required and mode flags optional", timeSchema["required"])
+	}
 	for _, field := range []string{"millisecond", "microsecond"} {
 		schema := mcpToolProperty(t, timeProperties, field)
 		if got := schema["minimum"]; got != float64(0) {
@@ -150,9 +166,9 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 		{"format-converter", map[string]any{"input": `{"hello":"world"}`}},
 		{"generate-htpasswd", map[string]any{"username": "alice", "password": "test-password", "algorithm": "apr1"}},
 		{"json-pretty", map[string]any{"input": `{"hello":"world"}`, "operation": "pretty", "spaces": 2}},
-		{"generate-password", map[string]any{"length": 16, "uppercase": true, "lowercase": true, "numbers": true, "symbols": true}},
+		{"generate-password", map[string]any{"length": 16, "lowercase": true}},
 		{"generate-ssh-key", map[string]any{"algorithm": "ed25519", "email": "test@example.com"}},
-		{"time-converter", map[string]any{"epochToHumanMode": true, "humanToEpochMode": false, "epochTime": 0, "precision": "seconds", "year": 0, "month": 0, "day": 0, "hour": 0, "minute": 0, "second": 0, "timezone": "UTC"}},
+		{"time-converter", map[string]any{"epochToHumanMode": true, "epochTime": 0, "precision": "seconds", "year": 0, "month": 0, "day": 0, "hour": 0, "minute": 0, "second": 0, "timezone": "UTC"}},
 		{"url-decoder", map[string]any{"url": "https://example.com/foo?key=value"}},
 		{"get-version", map[string]any{}},
 	} {

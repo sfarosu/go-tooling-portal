@@ -11,7 +11,7 @@ import (
 func TestTimeConverter_EpochToHuman_Seconds(t *testing.T) {
 	router := setupTestAPI(RegisterTimeConverter)
 
-	body := `{"epochToHumanMode":true,"humanToEpochMode":false,"epochTime":1704067200,"year":0,"month":0,"day":0,"hour":0,"minute":0,"second":0,"timezone":"UTC"}`
+	body := `{"epochToHumanMode":true,"epochTime":1704067200,"year":0,"month":0,"day":0,"hour":0,"minute":0,"second":0,"timezone":"UTC"}`
 	req, _ := http.NewRequest("POST", "/api/timeconverter", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
 
@@ -38,7 +38,7 @@ func TestTimeConverter_EpochToHuman_Seconds(t *testing.T) {
 func TestTimeConverter_EpochToHuman_Milliseconds(t *testing.T) {
 	router := setupTestAPI(RegisterTimeConverter)
 
-	body := `{"epochToHumanMode":true,"humanToEpochMode":false,"epochTime":1704067200000,"year":0,"month":0,"day":0,"hour":0,"minute":0,"second":0,"timezone":"UTC"}`
+	body := `{"epochToHumanMode":true,"epochTime":1704067200000,"year":0,"month":0,"day":0,"hour":0,"minute":0,"second":0,"timezone":"UTC"}`
 	req, _ := http.NewRequest("POST", "/api/timeconverter", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
 
@@ -65,7 +65,7 @@ func TestTimeConverter_EpochToHuman_Milliseconds(t *testing.T) {
 func TestTimeConverter_HumanToEpoch_Valid(t *testing.T) {
 	router := setupTestAPI(RegisterTimeConverter)
 
-	body := `{"epochToHumanMode":false,"humanToEpochMode":true,"epochTime":0,"year":2024,"month":1,"day":1,"hour":0,"minute":0,"second":0,"timezone":"UTC"}`
+	body := `{"humanToEpochMode":true,"epochTime":0,"year":2024,"month":1,"day":1,"hour":0,"minute":0,"second":0,"timezone":"UTC"}`
 	req, _ := http.NewRequest("POST", "/api/timeconverter", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
 
@@ -94,7 +94,7 @@ func TestTimeConverter_HumanToEpoch_WithTimezone(t *testing.T) {
 
 	// 2024-01-01 00:00:00 in Europe/Paris (UTC+1) = 2023-12-31 23:00:00 UTC
 	// Expected epoch for 2023-12-31 23:00:00 UTC = 1704067200 - 3600
-	body := `{"epochToHumanMode":false,"humanToEpochMode":true,"epochTime":0,"year":2024,"month":1,"day":1,"hour":0,"minute":0,"second":0,"timezone":"Europe/Paris"}`
+	body := `{"humanToEpochMode":true,"epochTime":0,"year":2024,"month":1,"day":1,"hour":0,"minute":0,"second":0,"timezone":"Europe/Paris"}`
 	req, _ := http.NewRequest("POST", "/api/timeconverter", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
 
@@ -137,7 +137,7 @@ func TestTimeConverter_InvalidTimezone(t *testing.T) {
 func TestTimeConverter_NeitherModeSpecified(t *testing.T) {
 	router := setupTestAPI(RegisterTimeConverter)
 
-	body := `{"epochToHumanMode":false,"humanToEpochMode":false,"epochTime":0,"year":0,"month":0,"day":0,"hour":0,"minute":0,"second":0,"timezone":"UTC"}`
+	body := `{"epochTime":0,"year":0,"month":0,"day":0,"hour":0,"minute":0,"second":0,"timezone":"UTC"}`
 	req, _ := http.NewRequest("POST", "/api/timeconverter", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
 

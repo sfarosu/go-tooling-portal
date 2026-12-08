@@ -13,10 +13,10 @@ type PassgenInput struct {
 	// Body contains the main input fields for the password generation.
 	Body struct {
 		Length    int  `json:"length" example:"16" doc:"Password length"`
-		Uppercase bool `json:"uppercase" example:"true" doc:"Include uppercase letters"`
-		Lowercase bool `json:"lowercase" example:"true" doc:"Include lowercase letters"`
-		Numbers   bool `json:"numbers" example:"true" doc:"Include digits"`
-		Symbols   bool `json:"symbols" example:"true" doc:"Include symbols"`
+		Uppercase bool `json:"uppercase,omitempty" example:"true" doc:"Include uppercase letters"`
+		Lowercase bool `json:"lowercase,omitempty" example:"true" doc:"Include lowercase letters"`
+		Numbers   bool `json:"numbers,omitempty" example:"true" doc:"Include digits"`
+		Symbols   bool `json:"symbols,omitempty" example:"true" doc:"Include symbols"`
 	}
 }
 
