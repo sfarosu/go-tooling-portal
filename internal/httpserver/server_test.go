@@ -101,6 +101,43 @@ func Test_setupRouterIndexListsGIFGenerator(t *testing.T) {
 	}
 }
 
+func Test_setupRouterUsesConsistentToolCategoryOrder(t *testing.T) {
+	categories := []string{
+		"Text &amp; Data",
+		"Security &amp; Credentials",
+		"Date &amp; Time",
+		"Images &amp; Media",
+		"Developer Tools",
+	}
+	for _, path := range []string{"/", "/navbar.html", "/navbar-index.html"} {
+		t.Run(path, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, path, nil)
+			rr := httptest.NewRecorder()
+			setupRouter().ServeHTTP(rr, req)
+
+			if rr.Code != http.StatusOK {
+				t.Fatalf("GET %s returned status %d: %s", path, rr.Code, rr.Body.String())
+			}
+			if path == "/" {
+				if !strings.Contains(rr.Body.String(), `class="d-flex flex-column gap-4"`) {
+					t.Error("homepage categories are not arranged in vertical rows")
+				}
+				if got := strings.Count(rr.Body.String(), `class="section-box mb-0"`); got != len(categories) {
+					t.Errorf("homepage has %d category panels, want %d", got, len(categories))
+				}
+			}
+			lastIndex := -1
+			for _, category := range categories {
+				index := strings.Index(rr.Body.String(), category)
+				if index <= lastIndex {
+					t.Errorf("category %q is missing or out of order on %s", category, path)
+				}
+				lastIndex = index
+			}
+		})
+	}
+}
+
 func Test_setupRouterGoStructGeneratorUsesSideBySidePanels(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/gostructgenerator.html", nil)
 	rr := httptest.NewRecorder()

@@ -28,112 +28,121 @@
     <!-- Main Content -->
     <main class="main-content">
         <div class="container">
-            <!-- Generators Section -->
-            <div class="section-box mb-4">
-                <h4 class="mb-4 mt-1 text-center">Generators</h4>
-                <div class="tool-grid">
-                    <a href="htpasswd.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-file-lock" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">Htpasswd Generator</span>
-                            <span class="tool-tile-description">Generate htpasswd entries</span>
-                        </span>
-                    </a>
-                    <a href="passgen.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-shuffle" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">Password Generator</span>
-                            <span class="tool-tile-description">Generate random passwords</span>
-                        </span>
-                    </a>
-                    <a href="sshgen.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-key" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">SSH Key Generator</span>
-                            <span class="tool-tile-description">Generate SSH key pairs</span>
-                        </span>
-                    </a>
-                    <a href="gostructgenerator.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-braces" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">Go Struct Generator</span>
-                            <span class="tool-tile-description">Generate Go structs from JSON or YAML</span>
-                        </span>
-                    </a>
-                    <a href="gifgenerator.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-images" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">GIF Generator</span>
-                            <span class="tool-tile-description">Create an animated GIF from images</span>
-                        </span>
-                    </a>
+            <div class="d-flex flex-column gap-4">
+                <div class="section-box mb-0">
+                    <h4 class="mb-4 mt-1 text-center">Text &amp; Data</h4>
+                    <div class="tool-grid">
+                        <a href="base64converter.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-file-binary" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">Base64 Converter</span>
+                                <span class="tool-tile-description">Base64 encode/decode</span>
+                            </span>
+                        </a>
+                        <a href="formatconverter.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">Format Converter</span>
+                                <span class="tool-tile-description">Convert between YAML to JSON</span>
+                            </span>
+                        </a>
+                        <a href="jsonpretty.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-braces" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">JSON Prettifier</span>
+                                <span class="tool-tile-description">Prettify/indent JSON</span>
+                            </span>
+                        </a>
+                        <a href="urldecoder.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">URL Decoder</span>
+                                <span class="tool-tile-description">Decode URL components and query parameters</span>
+                            </span>
+                        </a>
+                    </div>
                 </div>
-            </div>
-            <!-- Converters Section -->
-            <div class="section-box mb-4">
-                <h4 class="mb-4 mt-1 text-center">Converters</h4>
-                <div class="tool-grid">
-                    <a href="base64converter.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-file-binary" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">Base64 Converter</span>
-                            <span class="tool-tile-description">Base64 encode/decode</span>
-                        </span>
-                    </a>
-                    <a href="formatconverter.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">Format Converter</span>
-                            <span class="tool-tile-description">Convert between YAML to JSON</span>
-                        </span>
-                    </a>
-                    <a href="timeconverter.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-clock-history" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">Time Converter</span>
-                            <span class="tool-tile-description">Convert between epoch and human time</span>
-                        </span>
-                    </a>
-                    <a href="urldecoder.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-link-45deg" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">URL Decoder</span>
-                            <span class="tool-tile-description">Decode URL components and query parameters</span>
-                        </span>
-                    </a>
+                <div class="section-box mb-0">
+                    <h4 class="mb-4 mt-1 text-center">Security &amp; Credentials</h4>
+                    <div class="tool-grid">
+                        <a href="htpasswd.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-file-lock" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">Htpasswd Generator</span>
+                                <span class="tool-tile-description">Generate htpasswd entries</span>
+                            </span>
+                        </a>
+                        <a href="passgen.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-shuffle" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">Password Generator</span>
+                                <span class="tool-tile-description">Generate random passwords</span>
+                            </span>
+                        </a>
+                        <a href="sshgen.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-key" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">SSH Key Generator</span>
+                                <span class="tool-tile-description">Generate SSH key pairs</span>
+                            </span>
+                        </a>
+                    </div>
                 </div>
-            </div>
-            <!-- Formatters Section -->
-            <div class="section-box mb-4">
-                <h4 class="mb-4 mt-1 text-center">Formatters</h4>
-                <div class="tool-grid">
-                    <a href="jsonpretty.html" class="tool-tile">
-                        <span class="tool-tile-icon bg-primary bg-opacity-25">
-                            <i class="bi bi-braces" aria-hidden="true"></i>
-                        </span>
-                        <span class="tool-tile-content">
-                            <span class="tool-tile-title">JSON Prettifier</span>
-                            <span class="tool-tile-description">Prettify/indent JSON</span>
-                        </span>
-                    </a>
+                <div class="section-box mb-0">
+                    <h4 class="mb-4 mt-1 text-center">Date &amp; Time</h4>
+                    <div class="tool-grid">
+                        <a href="timeconverter.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">Time Converter</span>
+                                <span class="tool-tile-description">Convert between epoch and human time</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="section-box mb-0">
+                    <h4 class="mb-4 mt-1 text-center">Images &amp; Media</h4>
+                    <div class="tool-grid">
+                        <a href="gifgenerator.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-images" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">GIF Generator</span>
+                                <span class="tool-tile-description">Create an animated GIF from images</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="section-box mb-0">
+                    <h4 class="mb-4 mt-1 text-center">Developer Tools</h4>
+                    <div class="tool-grid">
+                        <a href="gostructgenerator.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-braces" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">Go Struct Generator</span>
+                                <span class="tool-tile-description">Generate Go structs from JSON or YAML</span>
+                            </span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
