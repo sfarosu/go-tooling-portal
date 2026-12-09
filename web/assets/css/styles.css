@@ -23,12 +23,27 @@ body {
    Navbar
    ========================= */
 .navbar {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
     background: #3B3B3B;
     margin-bottom: 0.75rem;
     border-bottom: 1.5px solid #44404d;
     box-shadow:
         1px 1px 4px #23232a,   /* subtle dark shadow bottom right */
         -1px -1px 4px #44404d; /* subtle light shadow top left */
+}
+.navbar .navbar-brand,
+.navbar .nav-link {
+    padding-top: 0.21875rem;
+    padding-bottom: 0.21875rem;
+}
+.navbar .search-input {
+    padding-top: 0.2625rem;
+    padding-bottom: 0.2625rem;
+}
+.navbar .badge {
+    padding-top: 0.245em;
+    padding-bottom: 0.245em;
 }
 .navbar-brand,
 .navbar-nav .nav-link,
@@ -291,6 +306,27 @@ hr {
     box-shadow:
         1px 1px 4px #23232a,   /* subtle dark shadow bottom right */
         -1px -1px 4px #44404d; /* subtle light shadow top left */
+}
+
+.gif-settings-heading {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #5a5a5a;
+}
+
+.gif-settings-group + .gif-settings-group {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #5a5a5a;
+}
+
+.gif-drag-handle {
+    cursor: grab;
+    user-select: none;
+}
+
+.gif-drag-handle:active {
+    cursor: grabbing;
 }
 
 .cli-divider {

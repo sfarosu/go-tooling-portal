@@ -56,8 +56,14 @@ func Test_setupRouterServesEmbeddedAssets(t *testing.T) {
 		{path: "/formatconverter.html", contentType: "text/html", bodyContains: `rows="20"`, status: http.StatusOK},
 		{path: "/jsonpretty.html", contentType: "text/html", bodyContains: `rows="28"`, status: http.StatusOK},
 		{path: "/urldecoder.html", contentType: "text/html", bodyContains: `rows="20"`, status: http.StatusOK},
+		{path: "/gifgenerator.html", contentType: "text/html", bodyContains: `id="gif-generator-form"`, status: http.StatusOK},
+		{path: "/assets/js/gifgenerator.js", contentType: "javascript", bodyContains: "gif-generator-form", status: http.StatusOK},
+		{path: "/assets/js/common.js", contentType: "javascript", bodyContains: "copyToClipboard", status: http.StatusOK},
+		{path: "/assets/js/index.js", contentType: "javascript", bodyContains: "initSearch", status: http.StatusOK},
+		{path: "/assets/js/timeconverter.js", contentType: "javascript", bodyContains: "initTimeConverterTimezone", status: http.StatusOK},
 		{path: "/gostructgenerator.html", contentType: "text/html", bodyContains: "Go Struct Generator", status: http.StatusOK},
-		{path: "/assets/styles.css", contentType: "text/css", bodyContains: "body {", status: http.StatusOK},
+		{path: "/assets/css/styles.css", contentType: "text/css", bodyContains: ".gif-drag-handle {", status: http.StatusOK},
+		{path: "/assets/favicon.ico", contentType: "image/", status: http.StatusOK},
 		{path: "/assets/", contentType: "text/html", bodyContains: "404", status: http.StatusNotFound},
 		{path: "/metrics", contentType: "text/plain", status: http.StatusOK},
 	}
@@ -78,6 +84,20 @@ func Test_setupRouterServesEmbeddedAssets(t *testing.T) {
 				t.Errorf("GET %s body does not contain %q", test.path, test.bodyContains)
 			}
 		})
+	}
+}
+
+func Test_setupRouterIndexListsGIFGenerator(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rr := httptest.NewRecorder()
+	setupRouter().ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusOK {
+		t.Fatalf("GET / returned status %d: %s", rr.Code, rr.Body.String())
+	}
+	if !strings.Contains(rr.Body.String(), `href="gifgenerator.html"`) ||
+		!strings.Contains(rr.Body.String(), "Create an animated GIF from images") {
+		t.Error("index page does not list the GIF Generator")
 	}
 }
 
@@ -678,6 +698,9 @@ func Test_setupRouterOpenAPIDocumentation(t *testing.T) {
 				Name        string `json:"name"`
 				Description string `json:"description"`
 			} `json:"parameters"`
+			RequestBody struct {
+				Content map[string]json.RawMessage `json:"content"`
+			} `json:"requestBody"`
 			Responses map[string]struct {
 				Content map[string]json.RawMessage `json:"content"`
 			} `json:"responses"`
@@ -701,6 +724,17 @@ func Test_setupRouterOpenAPIDocumentation(t *testing.T) {
 	}
 	if !hasTagDescription {
 		t.Fatal("OpenAPI document is missing the URL Decoder tag description")
+	}
+
+	gifOperation, ok := document.Paths["/api/gifgenerator"]["post"]
+	if !ok {
+		t.Fatal("OpenAPI document is missing POST /api/gifgenerator")
+	}
+	if _, ok := gifOperation.RequestBody.Content["multipart/form-data"]; !ok {
+		t.Fatal("GIF Generator does not document its multipart request body")
+	}
+	if _, ok := gifOperation.Responses["200"].Content["image/gif"]; !ok {
+		t.Fatal("GIF Generator does not document its binary GIF response")
 	}
 
 	operation, ok := document.Paths["/api/urldecoder/htmx"]["post"]

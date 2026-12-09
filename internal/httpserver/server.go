@@ -87,6 +87,7 @@ func setupRouter() http.Handler {
 	humaConfig.Tags = []*huma.Tag{
 		{Name: "Base64 Converter", Description: "Encode and decode standard or URL-safe Base64."},
 		{Name: "Format Converter", Description: "Convert data between JSON and YAML."},
+		{Name: "GIF Generator", Description: "Create an animated GIF from JPEG or PNG images."},
 		{Name: "Go Struct Generator", Description: "Generate nested Go structs from JSON or YAML."},
 		{Name: "Htpasswd Generator", Description: "Generate Apache htpasswd entries."},
 		{Name: "Password Generator", Description: "Generate random passwords with selected character sets."},
@@ -107,6 +108,7 @@ func setupRouter() http.Handler {
 	apis.RegisterBase64ConverterHtmx(humaAPI)
 	apis.RegisterFormatConverter(humaAPI)
 	apis.RegisterFormatConverterHtmx(humaAPI)
+	apis.RegisterGIFGenerator(humaAPI)
 	apis.RegisterGoStructGenerator(humaAPI)
 	apis.RegisterGoStructGeneratorHTMX(humaAPI)
 	apis.RegisterHtpasswd(humaAPI)

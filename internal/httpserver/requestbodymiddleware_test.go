@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func Test_requestBodyLimitMiddlewareRejectsOversizedDeclaredBody(t *testing.T) {
@@ -25,6 +26,60 @@ func Test_requestBodyLimitMiddlewareRejectsOversizedDeclaredBody(t *testing.T) {
 	}
 	if called {
 		t.Fatal("handler was called for an oversized request body")
+	}
+}
+
+func Test_requestBodyLimitMiddlewareAllowsLargerGIFRequest(t *testing.T) {
+	called := false
+	handler := requestBodyLimitMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		called = true
+	}))
+
+	request := httptest.NewRequest(http.MethodPost, "/api/gifgenerator", nil)
+	request.ContentLength = maxRequestBodyBytes + 1
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+	}
+	if !called {
+		t.Fatal("GIF request over the default limit was rejected")
+	}
+}
+
+func Test_requestBodyLimitMiddlewareRejectsOversizedGIFRequest(t *testing.T) {
+	called := false
+	handler := requestBodyLimitMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		called = true
+	}))
+
+	request := httptest.NewRequest(http.MethodPost, "/api/gifgenerator", nil)
+	request.ContentLength = maxGIFRequestBodyBytes + 1
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+
+	if response.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusRequestEntityTooLarge)
+	}
+	if called {
+		t.Fatal("handler was called for an oversized GIF request")
+	}
+}
+
+func Test_extendGIFRequestDeadlines(t *testing.T) {
+	writer := &deadlineTestResponseWriter{ResponseWriter: httptest.NewRecorder()}
+	started := time.Now()
+	if err := extendGIFRequestDeadlines(writer); err != nil {
+		t.Fatalf("extend GIF request deadlines: %v", err)
+	}
+
+	minimumDeadline := started.Add(gifRequestTimeout - time.Second)
+	if writer.readDeadline.Before(minimumDeadline) {
+		t.Errorf("read deadline = %v, want at least %v", writer.readDeadline, minimumDeadline)
+	}
+	if writer.writeDeadline.Before(minimumDeadline) {
+		t.Errorf("write deadline = %v, want at least %v", writer.writeDeadline, minimumDeadline)
 	}
 }
 
@@ -74,4 +129,20 @@ func Test_requestBodyLimitMiddlewareCapsOversizedStreamedBody(t *testing.T) {
 	if !errors.As(gotError, &maxBytesError) {
 		t.Errorf("read error = %v, want *http.MaxBytesError", gotError)
 	}
+}
+
+type deadlineTestResponseWriter struct {
+	http.ResponseWriter
+	readDeadline  time.Time
+	writeDeadline time.Time
+}
+
+func (writer *deadlineTestResponseWriter) SetReadDeadline(deadline time.Time) error {
+	writer.readDeadline = deadline
+	return nil
+}
+
+func (writer *deadlineTestResponseWriter) SetWriteDeadline(deadline time.Time) error {
+	writer.writeDeadline = deadline
+	return nil
 }

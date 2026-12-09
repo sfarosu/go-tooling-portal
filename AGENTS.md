@@ -38,7 +38,7 @@ See `docs/developer-guide.md` for setup, testing, and API documentation.
 - Add or change tool behavior: start in `internal/service/<tool>.go`, then update its JSON API, HTMX API, web page, and MCP registration as applicable.
 - Change routing or middleware: `internal/httpserver/server.go` and `internal/httpserver/*middleware.go`.
 - Change MCP tool metadata: `withMCPTool` in `internal/apis/mcp.go` and the selected JSON operation registration; Huma derives tool schemas from operation schemas.
-- Change embedded UI assets: `web/*.html` and `web/assets/*`; `web/embed.go` controls embedded files.
+- Change embedded UI assets: `web/*.html` and `web/assets/`; `web/embed.go` controls embedded files.
 - Change metrics or logging: `internal/metrics/`, `internal/logger/`, and the relevant HTTP middleware.
 - Change version/build metadata: `internal/version/version.go` and `.goreleaser.yaml`.
 
