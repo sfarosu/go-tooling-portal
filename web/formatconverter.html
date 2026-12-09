@@ -28,60 +28,62 @@
     <!-- Main Content -->
     <main class="main-content">
         <div class="container">
-            <div class="mt-3 mb-5">
+            <div class="mt-2 mb-5">
                 <h3 class="text-center fw-bold mb-5" data-bs-toggle="tooltip" data-bs-placement="bottom"
                     title="Convert YAML to JSON and viceversa.">
                     Format Converter
                 </h3>
                 <div class="row g-4 mb-4">
-                    <div class="col-12">
-                    <form class="row g-3" id="formatconverter-form"
+                    <div class="col-12 col-lg-6">
+                        <form class="row g-3" id="formatconverter-form"
                             hx-post="/api/formatconverter/htmx"
                             hx-target="#formatconverter-result"
                             hx-swap="innerHTML"
                             hx-ext="json-enc">
                             <!-- Input -->
-                            <div>
+                            <div class="col-12">
                                 <label for="input" class="form-label">Input</label>
                                 <textarea class="form-control custom-input placeholder-dim mx-auto" id="input"
-                                    name="input" rows="7" placeholder='{"name":"Ada","active":true}' required></textarea>
+                                    name="input" rows="20" placeholder='{"name":"Ada","active":true}' required></textarea>
                             </div>
                             <!-- Submit button -->
-                            <div class="col-12 mt-5 mb-3 text-center">
+                            <div class="col-12 mt-5 mb-2 text-center">
                                 <button type="submit" class="btn btn-graphite px-3">Convert</button>
                             </div>
                         </form>
-                        <div id="formatconverter-result" class="mt-4"></div>
-                        <!-- CLI command alternatives -->
-                        <hr class="my-5">
-                        <h5 class="text-center fw-bold mb-5">CLI command alternatives for Linux</h5>
-                        <div class="row g-4">
-                            <!-- JSON to YAML -->
-                            <div class="col-md-6">
-                                <label class="form-label text-center w-100">JSON to YAML</label>
-                                <div class="d-flex flex-nowrap align-items-stretch">
-                                    <pre class="flex-grow-1 mb-0 p-3 bg-dark rounded"
-                                        id="json-to-yaml">yq -y . file.json > file.yaml</pre>
-                                    <button class="btn btn-graphite" type="button"
-                                        onclick="copyToClipboard('json-to-yaml')" title="Copy CLI command"
-                                        aria-label="Copy CLI command">
-                                        <i class="bi bi-clipboard"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <!-- YAML to JSON -->
-                            <div class="col-md-6">
-                                <label class="form-label text-center w-100">YAML to JSON</label>
-                                <div class="d-flex flex-nowrap align-items-stretch">
-                                    <pre class="flex-grow-1 mb-0 p-3 bg-dark rounded"
-                                        id="yaml-to-json">yq -j . file.yaml > file.json</pre>
-                                    <button class="btn btn-graphite" type="button"
-                                        onclick="copyToClipboard('yaml-to-json')" title="Copy CLI command"
-                                        aria-label="Copy CLI command">
-                                        <i class="bi bi-clipboard"></i>
-                                    </button>
-                                </div>
-                            </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div id="formatconverter-result"></div>
+                    </div>
+                </div>
+                <!-- CLI command alternatives -->
+                <hr class="cli-divider">
+                <h5 class="text-center fw-bold mb-5">CLI command alternatives for Linux</h5>
+                <div class="row g-4">
+                    <!-- JSON to YAML -->
+                    <div class="col-md-6">
+                        <label class="form-label text-center w-100">JSON to YAML</label>
+                        <div class="d-flex flex-nowrap align-items-stretch">
+                            <pre class="flex-grow-1 mb-0 p-3 bg-dark rounded"
+                                id="json-to-yaml">yq -y . file.json > file.yaml</pre>
+                            <button class="btn btn-graphite" type="button"
+                                onclick="copyToClipboard('json-to-yaml')" title="Copy CLI command"
+                                aria-label="Copy CLI command">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- YAML to JSON -->
+                    <div class="col-md-6">
+                        <label class="form-label text-center w-100">YAML to JSON</label>
+                        <div class="d-flex flex-nowrap align-items-stretch">
+                            <pre class="flex-grow-1 mb-0 p-3 bg-dark rounded"
+                                id="yaml-to-json">yq -j . file.yaml > file.json</pre>
+                            <button class="btn btn-graphite" type="button"
+                                onclick="copyToClipboard('yaml-to-json')" title="Copy CLI command"
+                                aria-label="Copy CLI command">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
                         </div>
                     </div>
                 </div>

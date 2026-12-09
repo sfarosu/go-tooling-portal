@@ -2,6 +2,7 @@ package apis
 
 import (
 	"context"
+	"errors"
 	"html/template"
 	"net/http"
 	"strconv"
@@ -16,6 +17,7 @@ type GoStructGeneratorHTMXInput struct {
 	Body       struct {
 		Input    string `json:"input" minLength:"1"`
 		TypeName string `json:"typeName,omitempty"`
+		Spaces   string `json:"spaces,omitempty" default:"4" doc:"Number of spaces for indentation (0-16)"`
 	}
 }
 
@@ -34,10 +36,11 @@ type GoStructGeneratorHTMXOutput struct {
 }
 
 var goStructGeneratorResultTmpl = template.Must(template.New("gostructgenerator-result").Parse(`
-<div class="d-flex justify-content-center">
-  <div class="input-group" style="max-width: 1024px; width: 100%;">
+<div>
+  <label for="gostructgenerator-result-input" class="form-label">Generated result</label>
+  <div class="input-group w-100">
     <textarea class="form-control custom-output" id="gostructgenerator-result-input"
-      readonly aria-label="Generated Go struct" rows="16">{{.Result}}</textarea>
+      readonly aria-label="Generated Go struct" rows="25">{{.Result}}</textarea>
     <button class="btn btn-graphite" type="button"
       onclick="copyToClipboard('gostructgenerator-result-input')"
       aria-label="Copy generated Go struct" tabindex="-1">
@@ -65,7 +68,18 @@ func RegisterGoStructGeneratorHTMX(api huma.API) {
 			"400": {Description: "Invalid input or the required HX-Request: true header is missing."},
 		},
 	}, func(ctx context.Context, input *GoStructGeneratorHTMXInput) (*GoStructGeneratorHTMXOutput, error) {
-		result, err := service.GenerateGoStruct(input.Body.Input, input.Body.TypeName)
+		spaces := defaultGoStructIndentationSpaces
+		var result string
+		var err error
+		if input.Body.Spaces != "" {
+			spaces, err = strconv.Atoi(input.Body.Spaces)
+			if err != nil {
+				err = errors.New("indentation spaces must be an integer")
+			}
+		}
+		if err == nil {
+			result, err = service.GenerateGoStruct(input.Body.Input, input.Body.TypeName, spaces)
+		}
 		if err != nil {
 			logError(ctx, "failed to generate Go struct")
 			if input.HtmxHeader {

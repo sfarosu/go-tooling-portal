@@ -48,10 +48,11 @@ type FormatConverterHTMXOutput struct {
 
 // HTMX-compatible HTML fragment rendered dynamically by the API and injected into the page via HTMX
 var formatconverterResultTmpl = template.Must(template.New("formatconverter-result").Parse(`
-<div class="d-flex justify-content-center">
-  <div class="input-group" style="max-width: 1024px; width: 100%;">
+<div>
+  <label for="formatconverter-result-input" class="form-label">Result</label>
+  <div class="input-group w-100">
     <textarea class="form-control custom-output" id="formatconverter-result-input"
-      readonly aria-label="Converted result" rows="4">{{.FormatConversion}}</textarea>
+      readonly aria-label="Converted result" rows="20">{{.FormatConversion}}</textarea>
     <button class="btn btn-graphite" type="button"
       onclick="copyToClipboard('formatconverter-result-input')"
       aria-label="Copy result to clipboard" tabindex="-1">

@@ -50,10 +50,11 @@ type Base64ConverterHTMXOutput struct {
 
 // HTMX-compatible HTML fragment rendered dynamically by the API and injected into the page via HTMX
 var base64converterResultTmpl = template.Must(template.New("base64converter-result").Parse(`
-<div class="d-flex justify-content-center">
-  <div class="input-group" style="max-width: 680px; width: 100%;">
+<div>
+  <label for="base64converter-result-input" class="form-label">Result</label>
+  <div class="input-group w-100">
     <textarea class="form-control custom-output" id="base64converter-result-input"
-      readonly aria-label="Converted result" rows="2">{{.Base64Conversion}}</textarea>
+      readonly aria-label="Converted result" rows="13">{{.Base64Conversion}}</textarea>
     <button class="btn btn-graphite" type="button"
       onclick="copyToClipboard('base64converter-result-input')"
       aria-label="Copy result to clipboard" tabindex="-1">

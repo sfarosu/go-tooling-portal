@@ -28,47 +28,46 @@
     <!-- Main Content -->
     <main class="main-content">
         <div class="container">
-            <div class="mt-3 mb-5">
+            <div class="mt-2 mb-5">
                 <h3 class="text-center fw-bold mb-5" data-bs-toggle="tooltip" data-bs-placement="bottom"
                     title="JSON prettifier">
                     JSON Prettifier
                 </h3>
                 <div class="row g-4 mb-4">
-                    <div class="col-12">
+                    <div class="col-12 col-lg-6">
                         <form class="row g-3" id="jsonpretty-form"
                             hx-post="/api/jsonpretty/htmx"
                             hx-target="#jsonpretty-result"
                             hx-swap="innerHTML"
                             hx-ext="json-enc">
-                            <!-- Input and right-side selectors -->
-                            <div class="col-md-10">
+                            <div class="col-12">
                                 <label for="input" class="form-label">Input</label>
                                 <textarea class="form-control custom-input placeholder-dim" id="input" name="input"
-                                    rows="10" placeholder='{"name":"Ada","active":true}' required></textarea>
+                                    rows="28" placeholder='{"name":"Ada","active":true}' required></textarea>
                             </div>
-                            <!-- Right-side selectors -->
-                            <div class="col-md-2">
-                                <div class="row g-3 justify-content-end">
-                                    <div class="col-9 text-center">
+                            <div class="col-12">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-12 col-md-3">
                                         <label for="operation" class="form-label">Operation</label>
-                                        <select id="operation" name="operation" class="form-select custom-input" onchange="toggleForms('operation', ['pretty','unpretty'], ['spaces-group','spaces-empty'])">
+                                        <select id="operation" name="operation" class="form-select custom-input">
                                             <option value="pretty" selected>Prettify</option>
                                             <option value="unpretty">Unprettify</option>
                                         </select>
                                     </div>
-                                    <div id="spaces-group" class="col-9 mt-4 text-center">
-                                        <label for="spaces" class="form-label">Indentation spaces</label>
-                                        <input type="number" class="form-control custom-input" id="spaces" name="spaces" value="2" min="0" required>
+                                    <div class="col-12 col-md-2">
+                                        <label for="spaces" class="form-label">Indentation</label>
+                                        <input type="number" class="form-control custom-input" id="spaces"
+                                            name="spaces" value="2" min="0" max="16" required>
                                     </div>
-                                    <div id="spaces-empty" class="col-9 mt-4 text-center d-none"></div>
+                                    <div class="col-12 col-md-3 d-flex justify-content-center">
+                                        <button type="submit" class="btn btn-graphite px-3">Apply</button>
+                                    </div>
                                 </div>
                             </div>
-                            <!-- Submit button -->
-                            <div class="col-12 mt-5 mb-3 text-center">
-                                <button type="submit" class="btn btn-graphite px-3">Apply</button>
-                            </div>
                         </form>
-                        <div id="jsonpretty-result" class="mt-4"></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div id="jsonpretty-result"></div>
                     </div>
                 </div>
             </div>

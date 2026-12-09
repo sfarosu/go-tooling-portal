@@ -36,7 +36,9 @@ func TestFormatConverterHtmx_JSONtoYAML(t *testing.T) {
 	}
 
 	if !strings.Contains(rr.Body.String(), "age: 30") ||
-		!strings.Contains(rr.Body.String(), "name: Alice") {
+		!strings.Contains(rr.Body.String(), "name: Alice") ||
+		!strings.Contains(rr.Body.String(), `class="input-group w-100"`) ||
+		!strings.Contains(rr.Body.String(), `rows="20"`) {
 		t.Errorf("Expected YAML output in HTML, got: %s", rr.Body.String())
 	}
 

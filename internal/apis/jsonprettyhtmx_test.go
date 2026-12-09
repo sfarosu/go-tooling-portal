@@ -29,8 +29,8 @@ func TestJsonPrettyHtmx_Valid(t *testing.T) {
 	if !strings.Contains(rr.Header().Get("Content-Type"), "text/html") {
 		t.Fatalf("expected Content-Type text/html, got: %s", rr.Header().Get("Content-Type"))
 	}
-	if !strings.Contains(rr.Body.String(), `id="jsonpretty-result-input"`) || !strings.Contains(rr.Body.String(), `rows="16"`) {
-		t.Fatalf("expected result textarea to have 16 rows, got: %s", rr.Body.String())
+	if !strings.Contains(rr.Body.String(), `id="jsonpretty-result-input"`) || !strings.Contains(rr.Body.String(), `rows="28"`) {
+		t.Fatalf("expected result textarea to have 28 rows, got: %s", rr.Body.String())
 	}
 }
 

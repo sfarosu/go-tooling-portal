@@ -15,7 +15,7 @@ env:
   cloud: aws
 `
 
-	got, err := GenerateGoStruct(input, "")
+	got, err := GenerateGoStruct(input, "", 4)
 	if err != nil {
 		t.Fatalf("GenerateGoStruct() error = %v", err)
 	}
@@ -36,8 +36,8 @@ env:
 	}
 }
 
-func TestGenerateGoStruct_UsesFourSpaceIndentation(t *testing.T) {
-	got, err := GenerateGoStruct("outer:\n  inner: value\n", "Config")
+func TestGenerateGoStruct_UsesRequestedIndentation(t *testing.T) {
+	got, err := GenerateGoStruct("outer:\n  inner: value\n", "Config", 4)
 	if err != nil {
 		t.Fatalf("GenerateGoStruct() error = %v", err)
 	}
@@ -52,10 +52,34 @@ func TestGenerateGoStruct_UsesFourSpaceIndentation(t *testing.T) {
 	}
 }
 
+func TestGenerateGoStruct_CustomIndentationSpaces(t *testing.T) {
+	got, err := GenerateGoStruct("outer:\n  inner: value\n", "Config", 2)
+	if err != nil {
+		t.Fatalf("GenerateGoStruct() error = %v", err)
+	}
+
+	want := "type Config struct {\n" +
+		"  Outer struct {\n" +
+		"    Inner string `yaml:\"inner\" json:\"inner\"`\n" +
+		"  } `yaml:\"outer\" json:\"outer\"`\n" +
+		"}\n"
+	if got != want {
+		t.Errorf("generated Go struct =\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestGenerateGoStruct_RejectsInvalidIndentationSpaces(t *testing.T) {
+	for _, spaces := range []int{-1, maxGoStructIndentationSpaces + 1} {
+		if _, err := GenerateGoStruct("name: value\n", "Config", spaces); err == nil {
+			t.Errorf("GenerateGoStruct() with %d indentation spaces returned no error", spaces)
+		}
+	}
+}
+
 func TestGenerateGoStruct_JSONInfersTypesAndMergesArrayObjects(t *testing.T) {
 	input := `{"enabled":true,"replicas":3,"ratio":0.5,"items":[{"name":"first","settings":{"enabled":true}},{"name":"second","active":true}]}`
 
-	got, err := GenerateGoStruct(input, "ServiceConfig")
+	got, err := GenerateGoStruct(input, "ServiceConfig", 4)
 	if err != nil {
 		t.Fatalf("GenerateGoStruct() error = %v", err)
 	}
@@ -79,7 +103,7 @@ func TestGenerateGoStruct_JSONInfersTypesAndMergesArrayObjects(t *testing.T) {
 func TestGenerateGoStruct_HeterogeneousValuesAndTimestamps(t *testing.T) {
 	input := "values: [1, text, null]\ncreated: 2025-01-02T03:04:05Z\nempty: null\n"
 
-	got, err := GenerateGoStruct(input, "Values")
+	got, err := GenerateGoStruct(input, "Values", 4)
 	if err != nil {
 		t.Fatalf("GenerateGoStruct() error = %v", err)
 	}
@@ -114,7 +138,7 @@ func TestGenerateGoStruct_RejectsInvalidInputAndTypeNames(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if _, err := GenerateGoStruct(test.input, test.typeName); err == nil {
+			if _, err := GenerateGoStruct(test.input, test.typeName, 4); err == nil {
 				t.Fatal("GenerateGoStruct() error = nil, want an error")
 			}
 		})
@@ -122,7 +146,7 @@ func TestGenerateGoStruct_RejectsInvalidInputAndTypeNames(t *testing.T) {
 }
 
 func TestGenerateGoStruct_DisambiguatesFieldNames(t *testing.T) {
-	got, err := GenerateGoStruct("foo-bar: one\nfoo_bar: two\n", "Config")
+	got, err := GenerateGoStruct("foo-bar: one\nfoo_bar: two\n", "Config", 4)
 	if err != nil {
 		t.Fatalf("GenerateGoStruct() error = %v", err)
 	}

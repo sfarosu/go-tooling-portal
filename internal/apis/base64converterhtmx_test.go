@@ -30,6 +30,9 @@ func TestBase64ConverterHtmx_Encode(t *testing.T) {
 	if !strings.Contains(rr.Header().Get("Content-Type"), "text/html") {
 		t.Errorf("Expected Content-Type text/html, got: %s", rr.Header().Get("Content-Type"))
 	}
+	if !strings.Contains(rr.Body.String(), `rows="13"`) {
+		t.Errorf("Expected result textarea to have 13 rows, got: %s", rr.Body.String())
+	}
 }
 
 func TestBase64ConverterHtmx_Decode(t *testing.T) {
