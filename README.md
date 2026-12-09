@@ -11,6 +11,7 @@ A simple, fast, self-hosted web app with handy developer tools so you can avoid 
 - **SSH Key Generator**: Generate SSH key pairs.
 - **JSON Prettifier**: Format or minify JSON.
 - **Format Converter**: Convert between YAML and JSON.
+- **Go Struct Generator**: Generate nested Go structs from JSON or YAML.
 - **Time Converter**: Convert between Unix timestamps and human-readable dates and times.
 - **Base64 Converter**: Encode or decode data using Base64.
 - **URL Decoder**: Parse URLs and decode their components and query parameters.

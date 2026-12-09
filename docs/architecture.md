@@ -22,6 +22,7 @@ Keep business logic in `internal/service`. The API and HTMX handlers validate tr
 | --- | --- | --- | --- | --- |
 | Base64 | `base64converter.go` | `base64converter.go` | `base64converterhtmx.go`, `web/base64converter.html` | `base64-converter` |
 | Format | `formatconverter.go` | `formatconverter.go` | `formatconverterhtmx.go`, `web/formatconverter.html` | `format-converter` |
+| Go struct | `gostructgenerator.go` | `gostructgenerator.go` | `gostructgeneratorhtmx.go`, `web/gostructgenerator.html` | `go-struct-generator` |
 | Htpasswd | `htpasswd.go` | `htpasswd.go` | `htpasswdhtmx.go`, `web/htpasswd.html` | `generate-htpasswd` |
 | JSON | `jsonpretty.go` | `jsonpretty.go` | `jsonprettyhtmx.go`, `web/jsonpretty.html` | `json-pretty` |
 | Password | `passgen.go` | `passgen.go` | `passgenhtmx.go`, `web/passgen.html` | `generate-password` |
