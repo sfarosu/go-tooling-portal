@@ -24,7 +24,7 @@ type JsonPrettyHTMXInput struct {
 	Body struct {
 		Input     string `json:"input" example:"{\"name\":\"Alice\",\"age\":30}" doc:"JSON input to prettify" minLength:"1"`
 		Operation string `json:"operation" example:"pretty" doc:"Operation: pretty or unpretty" enum:"pretty,unpretty"`
-		Spaces    string `json:"spaces" example:"2" doc:"Number of spaces for indentation (0-16)" minLength:"1"`
+		Spaces    string `json:"spaces" example:"2" doc:"Number of spaces for indentation (2-9)" minLength:"1"`
 	}
 }
 
@@ -119,8 +119,18 @@ func RegisterJsonPrettyHtmx(api huma.API) {
 
 		// Default to pretty and validate spaces
 		spaces, err := strconv.Atoi(input.Body.Spaces)
-		if err != nil || spaces < 0 {
-			message := fmt.Errorf("spaces must be a valid non-negative integer")
+		if err != nil {
+			message := fmt.Errorf("spaces must be an integer")
+			if input.HtmxHeader {
+				return &JsonPrettyHTMXOutput{
+					ContentType: "text/html; charset=utf-8",
+					Body:        []byte(generateHTMXError(message)),
+				}, nil
+			}
+			return nil, huma.Error400BadRequest(message.Error())
+		}
+		if spaces < 2 || spaces > 9 {
+			message := fmt.Errorf("spaces must be between 2 and 9")
 			if input.HtmxHeader {
 				return &JsonPrettyHTMXOutput{
 					ContentType: "text/html; charset=utf-8",

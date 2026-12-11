@@ -2,12 +2,11 @@ package apis
 
 import (
 	"bytes"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"strings"
+	"strconv"
 	"testing"
 
 	"github.com/sfarosu/go-tooling-portal/internal/logger"
@@ -28,26 +27,17 @@ func TestJsonPretty_JSON_Success(t *testing.T) {
 	}
 }
 
-func TestJsonPretty_JSON_ZeroIndentation(t *testing.T) {
+func TestJsonPretty_JSON_RejectsUnsupportedIndentation(t *testing.T) {
 	router := setupTestAPI(RegisterJsonPretty)
-	body := `{"input":"{\"name\":\"Alice\"}","operation":"pretty","spaces":0}`
-	req := httptest.NewRequest(http.MethodPost, "/api/jsonpretty", bytes.NewBufferString(body))
-	req.Header.Set("Content-Type", "application/json")
-
-	rr := httptest.NewRecorder()
-	router.ServeHTTP(rr, req)
-	if rr.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body: %s", rr.Code, rr.Body.String())
-	}
-
-	var output struct {
-		Result string `json:"result"`
-	}
-	if err := json.Unmarshal(rr.Body.Bytes(), &output); err != nil {
-		t.Fatalf("failed to decode response: %v", err)
-	}
-	if !strings.Contains(output.Result, "\n\"name\"") {
-		t.Errorf("expected JSON formatted with zero indentation, got %q", output.Result)
+	for _, spaces := range []int{1, 10} {
+		body := `{"input":"{\"name\":\"Alice\"}","operation":"pretty","spaces":` + strconv.Itoa(spaces) + `}`
+		req := httptest.NewRequest(http.MethodPost, "/api/jsonpretty", bytes.NewBufferString(body))
+		req.Header.Set("Content-Type", "application/json")
+		rr := httptest.NewRecorder()
+		router.ServeHTTP(rr, req)
+		if rr.Code != http.StatusUnprocessableEntity {
+			t.Errorf("expected 422 for %d spaces, got %d: %s", spaces, rr.Code, rr.Body.String())
+		}
 	}
 }
 

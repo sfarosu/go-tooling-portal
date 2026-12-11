@@ -34,6 +34,14 @@ func TestPrettyJSON_Invalid(t *testing.T) {
 	}
 }
 
+func TestPrettyJSONWithSpacesRejectsUnsupportedIndentation(t *testing.T) {
+	for _, spaces := range []int{1, 10} {
+		if _, err := PrettyJSONWithSpaces(`{"name":"Alice"}`, spaces); err == nil {
+			t.Errorf("PrettyJSONWithSpaces() with %d spaces returned no error", spaces)
+		}
+	}
+}
+
 func TestUnprettyJSON_Valid(t *testing.T) {
 	input := `{
   "name": "Alice",

@@ -3,10 +3,14 @@ package apis
 import (
 	"bytes"
 	"encoding/json"
+	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/sfarosu/go-tooling-portal/internal/logger"
 )
 
 func TestGoStructGeneratorHTMX_Success(t *testing.T) {
@@ -69,6 +73,28 @@ func TestGoStructGeneratorHTMX_InvalidIndentationSpaces(t *testing.T) {
 
 	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "indentation spaces must be an integer") {
 		t.Errorf("expected HTMX indentation error fragment, got %d: %s", rr.Code, rr.Body.String())
+	}
+}
+
+func TestGoStructGeneratorHTMX_RejectsUnsupportedIndentation(t *testing.T) {
+	previousLogger := logger.Logger
+	logger.Logger = slog.New(slog.NewTextHandler(io.Discard, nil))
+	t.Cleanup(func() { logger.Logger = previousLogger })
+
+	router := setupTestAPI(RegisterGoStructGeneratorHTMX)
+	for _, spaces := range []string{"1", "10"} {
+		requestBody, err := json.Marshal(map[string]string{"input": "name: example\n", "spaces": spaces})
+		if err != nil {
+			t.Fatalf("marshal request: %v", err)
+		}
+		req := httptest.NewRequest(http.MethodPost, "/api/gostructgenerator/htmx", bytes.NewReader(requestBody))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("HX-Request", "true")
+		rr := httptest.NewRecorder()
+		router.ServeHTTP(rr, req)
+		if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "indentation spaces must be between 2 and 9") {
+			t.Errorf("expected indentation error for %s spaces, got %d: %s", spaces, rr.Code, rr.Body.String())
+		}
 	}
 }
 

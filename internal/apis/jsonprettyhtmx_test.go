@@ -119,31 +119,23 @@ func TestJsonPrettyHtmx_InvalidSpacesReturnsErrorFragment(t *testing.T) {
 	if rr.Code != http.StatusOK {
 		t.Fatalf("expected 200 with HTMX error fragment, got %d body: %s", rr.Code, rr.Body.String())
 	}
-	if !strings.Contains(rr.Body.String(), "spaces must be a valid non-negative integer") {
+	if !strings.Contains(rr.Body.String(), "spaces must be an integer") {
 		t.Fatalf("expected spaces validation error, got: %s", rr.Body.String())
 	}
 }
 
-func TestJsonPrettyHtmx_ZeroIndentation(t *testing.T) {
+func TestJsonPrettyHtmx_RejectsUnsupportedIndentation(t *testing.T) {
 	router := setupTestAPI(RegisterJsonPrettyHtmx)
-	body := `{"input":"{\"name\":\"Alice\"}","operation":"pretty","spaces":"0"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/jsonpretty/htmx", bytes.NewBufferString(body))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("HX-Request", "true")
-
-	rr := httptest.NewRecorder()
-	router.ServeHTTP(rr, req)
-	if rr.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body: %s", rr.Code, rr.Body.String())
-	}
-
-	match := regexp.MustCompile(`(?s)<textarea[^>]*>(.*?)</textarea>`).FindStringSubmatch(rr.Body.String())
-	if len(match) != 2 {
-		t.Fatalf("expected result textarea, got: %s", rr.Body.String())
-	}
-	result := html.UnescapeString(match[1])
-	if !strings.Contains(result, "\n\"name\"") {
-		t.Errorf("expected JSON formatted with zero indentation, got %q", result)
+	for _, spaces := range []string{"1", "10"} {
+		body := `{"input":"{\"name\":\"Alice\"}","operation":"pretty","spaces":"` + spaces + `"}`
+		req := httptest.NewRequest(http.MethodPost, "/api/jsonpretty/htmx", bytes.NewBufferString(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("HX-Request", "true")
+		rr := httptest.NewRecorder()
+		router.ServeHTTP(rr, req)
+		if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "spaces must be between 2 and 9") {
+			t.Errorf("expected indentation error for %s spaces, got %d: %s", spaces, rr.Code, rr.Body.String())
+		}
 	}
 }
 

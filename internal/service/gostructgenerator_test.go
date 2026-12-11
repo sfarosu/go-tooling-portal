@@ -69,7 +69,7 @@ func TestGenerateGoStruct_CustomIndentationSpaces(t *testing.T) {
 }
 
 func TestGenerateGoStruct_RejectsInvalidIndentationSpaces(t *testing.T) {
-	for _, spaces := range []int{-1, maxGoStructIndentationSpaces + 1} {
+	for _, spaces := range []int{minGoStructIndentationSpaces - 1, maxGoStructIndentationSpaces + 1} {
 		if _, err := GenerateGoStruct("name: value\n", "Config", spaces); err == nil {
 			t.Errorf("GenerateGoStruct() with %d indentation spaces returned no error", spaces)
 		}

@@ -7,6 +7,9 @@ import (
 	"strings"
 )
 
+const minJSONIndentationSpaces = 2
+const maxJSONIndentationSpaces = 9
+
 // PrettyJSON formats a JSON string with indentation for better readability
 func PrettyJSON(insertedText string) (bytes.Buffer, error) {
 	// default to 2 spaces to preserve previous external behavior
@@ -17,15 +20,8 @@ func PrettyJSON(insertedText string) (bytes.Buffer, error) {
 func PrettyJSONWithSpaces(insertedText string, spaces int) (bytes.Buffer, error) {
 	var pretty bytes.Buffer
 
-	// must be non-negative
-	if spaces < 0 {
-		return bytes.Buffer{}, fmt.Errorf("spaces must be a valid positive integer")
-	}
-
-	// limit spaces to prevent excessive resource usage
-	const maxSpaces = 16
-	if spaces > maxSpaces {
-		return bytes.Buffer{}, fmt.Errorf("spaces must be <= %d", maxSpaces)
+	if spaces < minJSONIndentationSpaces || spaces > maxJSONIndentationSpaces {
+		return bytes.Buffer{}, fmt.Errorf("spaces must be between %d and %d", minJSONIndentationSpaces, maxJSONIndentationSpaces)
 	}
 
 	indent := strings.Repeat(" ", spaces)
@@ -44,6 +40,9 @@ func MarshalJSON(data any) ([]byte, error) {
 
 // MarshalJSONWithSpaces marshals a Go data structure to JSON with the specified indentation spaces.
 func MarshalJSONWithSpaces(data any, spaces int) ([]byte, error) {
+	if spaces < minJSONIndentationSpaces || spaces > maxJSONIndentationSpaces {
+		return nil, fmt.Errorf("spaces must be between %d and %d", minJSONIndentationSpaces, maxJSONIndentationSpaces)
+	}
 	prefix := ""
 	indent := strings.Repeat(" ", spaces)
 	byteData, err := json.MarshalIndent(data, prefix, indent)

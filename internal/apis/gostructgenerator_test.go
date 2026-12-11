@@ -96,3 +96,20 @@ func TestGoStructGenerator_InvalidInput(t *testing.T) {
 		}
 	}
 }
+
+func TestGoStructGenerator_RejectsUnsupportedIndentation(t *testing.T) {
+	router := setupTestAPI(RegisterGoStructGenerator)
+	for _, spaces := range []int{1, 10} {
+		requestBody, err := json.Marshal(map[string]any{"input": "name: example\n", "spaces": spaces})
+		if err != nil {
+			t.Fatalf("marshal request: %v", err)
+		}
+		req := httptest.NewRequest(http.MethodPost, "/api/gostructgenerator", bytes.NewReader(requestBody))
+		req.Header.Set("Content-Type", "application/json")
+		rr := httptest.NewRecorder()
+		router.ServeHTTP(rr, req)
+		if rr.Code != http.StatusUnprocessableEntity {
+			t.Errorf("expected 422 for %d spaces, got %d: %s", spaces, rr.Code, rr.Body.String())
+		}
+	}
+}

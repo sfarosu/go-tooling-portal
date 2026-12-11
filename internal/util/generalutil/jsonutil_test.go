@@ -154,14 +154,10 @@ func TestPrettyJSONWithSpaces(t *testing.T) {
 		t.Fatalf("output is not valid JSON: %v", err)
 	}
 
-	// negative spaces should return an error
-	if _, err := PrettyJSONWithSpaces(input, -1); err == nil {
-		t.Fatalf("expected error for negative spaces")
-	}
-
-	// too-large spaces should return an error (maxSpaces = 16)
-	if _, err := PrettyJSONWithSpaces(input, 32); err == nil {
-		t.Fatalf("expected error for too-large spaces")
+	for _, spaces := range []int{1, 10} {
+		if _, err := PrettyJSONWithSpaces(input, spaces); err == nil {
+			t.Errorf("expected error for %d spaces", spaces)
+		}
 	}
 }
 
@@ -173,5 +169,10 @@ func TestMarshalJSONWithSpaces(t *testing.T) {
 	}
 	if !strings.Contains(string(out), `"foo": "bar"`) {
 		t.Fatalf("MarshalJSONWithSpaces output missing expected substring, got: %s", string(out))
+	}
+	for _, spaces := range []int{1, 10} {
+		if _, err := MarshalJSONWithSpaces(data, spaces); err == nil {
+			t.Errorf("expected an error for %d spaces", spaces)
+		}
 	}
 }

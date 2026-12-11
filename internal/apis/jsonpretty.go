@@ -14,7 +14,7 @@ type JsonPrettyInput struct {
 	Body struct {
 		Input     string `json:"input" example:"{\"name\":\"Alice\",\"age\":30}" doc:"JSON input to prettify" minLength:"1"`
 		Operation string `json:"operation" example:"pretty" doc:"Operation: pretty or unpretty" enum:"pretty,unpretty"`
-		Spaces    int    `json:"spaces" example:"2" doc:"Number of spaces for indentation (0-16)" minimum:"0"`
+		Spaces    int    `json:"spaces" example:"2" doc:"Number of spaces for indentation (2-9)" minimum:"2" maximum:"9"`
 	}
 }
 
@@ -62,8 +62,8 @@ func RegisterJsonPretty(api huma.API) {
 
 		// Default to pretty operation
 		spaces := input.Body.Spaces
-		if spaces < 0 {
-			return nil, huma.Error400BadRequest("spaces must be a valid non-negative integer")
+		if spaces < 2 || spaces > 9 {
+			return nil, huma.Error400BadRequest("spaces must be between 2 and 9")
 		}
 
 		prettyfiedJSON, err := service.PrettyJSONWithSpaces(input.Body.Input, input.Body.Spaces)

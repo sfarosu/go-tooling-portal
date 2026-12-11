@@ -90,6 +90,7 @@ func setupRouter() http.Handler {
 		{Name: "GIF Generator", Description: "Create an animated GIF from JPEG or PNG images."},
 		{Name: "Go Struct Generator", Description: "Generate nested Go structs from JSON or YAML."},
 		{Name: "Htpasswd Generator", Description: "Generate Apache htpasswd entries."},
+		{Name: "K8s Registry Secret Generator", Description: "Generate Kubernetes image pull Secret manifests for container registries."},
 		{Name: "Password Generator", Description: "Generate random passwords with selected character sets."},
 		{Name: "JSON Prettifier", Description: "Format or minify JSON."},
 		{Name: "SSH Key Generator", Description: "Generate SSH key pairs."},
@@ -113,6 +114,8 @@ func setupRouter() http.Handler {
 	apis.RegisterGoStructGeneratorHTMX(humaAPI)
 	apis.RegisterHtpasswd(humaAPI)
 	apis.RegisterHtpasswdHtmx(humaAPI)
+	apis.RegisterK8sRegistrySecret(humaAPI)
+	apis.RegisterK8sRegistrySecretHTMX(humaAPI)
 	apis.RegisterPassgen(humaAPI)
 	apis.RegisterPassgenHtmx(humaAPI)
 	apis.RegisterJsonPretty(humaAPI)

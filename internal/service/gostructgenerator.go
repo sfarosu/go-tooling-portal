@@ -14,7 +14,8 @@ import (
 )
 
 const maxGoStructNesting = 100
-const maxGoStructIndentationSpaces = 16
+const minGoStructIndentationSpaces = 2
+const maxGoStructIndentationSpaces = 9
 
 type goTypeKind uint8
 
@@ -46,8 +47,8 @@ func GenerateGoStruct(input, typeName string, spaces int) (string, error) {
 	if !token.IsIdentifier(typeName) || token.Lookup(typeName) != token.IDENT {
 		return "", fmt.Errorf("type name %q is not a valid Go identifier", typeName)
 	}
-	if spaces < 0 || spaces > maxGoStructIndentationSpaces {
-		return "", fmt.Errorf("indentation spaces must be between 0 and %d", maxGoStructIndentationSpaces)
+	if spaces < minGoStructIndentationSpaces || spaces > maxGoStructIndentationSpaces {
+		return "", fmt.Errorf("indentation spaces must be between %d and %d", minGoStructIndentationSpaces, maxGoStructIndentationSpaces)
 	}
 
 	decoder := yaml.NewDecoder(strings.NewReader(input))

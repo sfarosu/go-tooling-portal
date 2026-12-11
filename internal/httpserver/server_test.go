@@ -62,6 +62,7 @@ func Test_setupRouterServesEmbeddedAssets(t *testing.T) {
 		{path: "/assets/js/index.js", contentType: "javascript", bodyContains: "initSearch", status: http.StatusOK},
 		{path: "/assets/js/timeconverter.js", contentType: "javascript", bodyContains: "initTimeConverterTimezone", status: http.StatusOK},
 		{path: "/gostructgenerator.html", contentType: "text/html", bodyContains: "Go Struct Generator", status: http.StatusOK},
+		{path: "/k8sregistrysecret.html", contentType: "text/html", bodyContains: `value="registry-creds"`, status: http.StatusOK},
 		{path: "/assets/css/styles.css", contentType: "text/css", bodyContains: ".gif-drag-handle {", status: http.StatusOK},
 		{path: "/assets/favicon.ico", contentType: "image/", status: http.StatusOK},
 		{path: "/assets/", contentType: "text/html", bodyContains: "404", status: http.StatusNotFound},
@@ -84,6 +85,41 @@ func Test_setupRouterServesEmbeddedAssets(t *testing.T) {
 				t.Errorf("GET %s body does not contain %q", test.path, test.bodyContains)
 			}
 		})
+	}
+}
+
+func Test_setupRouterK8sRegistrySecretForm(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/k8sregistrysecret.html", nil)
+	rr := httptest.NewRecorder()
+	setupRouter().ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusOK {
+		t.Fatalf("GET /k8sregistrysecret.html returned status %d: %s", rr.Code, rr.Body.String())
+	}
+	for _, expected := range []string{
+		`placeholder="registry.example.com"`,
+		`placeholder="alice"`,
+		`placeholder="new-token"`,
+		`name="spaces"`,
+		`value="2" min="2" max="9"`,
+		`togglePasswordVisibility('accessToken', 'toggleAccessTokenIcon')`,
+	} {
+		if !strings.Contains(rr.Body.String(), expected) {
+			t.Errorf("K8s Registry Secret page does not contain %q", expected)
+		}
+	}
+}
+
+func Test_setupRouterBase64ConverterDefaultsToDecode(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/base64converter.html", nil)
+	rr := httptest.NewRecorder()
+	setupRouter().ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusOK {
+		t.Fatalf("GET /base64converter.html returned status %d: %s", rr.Code, rr.Body.String())
+	}
+	if !strings.Contains(rr.Body.String(), `<option value="decode" selected>decode</option>`) {
+		t.Error("Base64 Converter does not default the operation to decode")
 	}
 }
 
@@ -156,6 +192,22 @@ func Test_setupRouterGoStructGeneratorUsesSideBySidePanels(t *testing.T) {
 	if strings.Index(body, `id="typeName"`) < strings.Index(body, `id="input"`) {
 		t.Error("root struct name field appears before the input")
 	}
+	if !strings.Contains(body, `value="4" min="2" max="9"`) {
+		t.Error("Go struct indentation control is not set to the supported 2-9 range")
+	}
+}
+
+func Test_setupRouterJSONPrettyIndentationControl(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/jsonpretty.html", nil)
+	rr := httptest.NewRecorder()
+	setupRouter().ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusOK {
+		t.Fatalf("GET /jsonpretty.html returned status %d: %s", rr.Code, rr.Body.String())
+	}
+	if !strings.Contains(rr.Body.String(), `value="2" min="2" max="9"`) {
+		t.Error("JSON prettifier indentation control is not set to the supported 2-9 range")
+	}
 }
 
 func Test_setupRouterURLDecoderUsesSideBySidePanels(t *testing.T) {
@@ -198,6 +250,7 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 		"get-version",
 		"go-struct-generator",
 		"json-pretty",
+		"k8s-registry-secret-generator",
 		"time-converter",
 		"url-decoder",
 	}
@@ -222,8 +275,11 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 
 	jsonProperties := mcpToolProperties(t, toolByName["json-pretty"])
 	spacesSchema := mcpToolProperty(t, jsonProperties, "spaces")
-	if got := spacesSchema["minimum"]; got != float64(0) {
-		t.Errorf("JSON spaces minimum = %v, want 0", got)
+	if got := spacesSchema["minimum"]; got != float64(2) {
+		t.Errorf("JSON spaces minimum = %v, want 2", got)
+	}
+	if got := spacesSchema["maximum"]; got != float64(9) {
+		t.Errorf("JSON spaces maximum = %v, want 9", got)
 	}
 
 	passwordProperties := mcpToolProperties(t, toolByName["generate-password"])
@@ -244,11 +300,23 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 	if got := goStructSpacesSchema["default"]; got != float64(4) {
 		t.Errorf("Go struct spaces default = %v, want 4", got)
 	}
-	if got := goStructSpacesSchema["minimum"]; got != float64(0) {
-		t.Errorf("Go struct spaces minimum = %v, want 0", got)
+	if got := goStructSpacesSchema["minimum"]; got != float64(2) {
+		t.Errorf("Go struct spaces minimum = %v, want 2", got)
 	}
-	if got := goStructSpacesSchema["maximum"]; got != float64(16) {
-		t.Errorf("Go struct spaces maximum = %v, want 16", got)
+	if got := goStructSpacesSchema["maximum"]; got != float64(9) {
+		t.Errorf("Go struct spaces maximum = %v, want 9", got)
+	}
+
+	k8sRegistrySecretProperties := mcpToolProperties(t, toolByName["k8s-registry-secret-generator"])
+	k8sSpacesSchema := mcpToolProperty(t, k8sRegistrySecretProperties, "spaces")
+	if got := k8sSpacesSchema["default"]; got != float64(2) {
+		t.Errorf("K8s registry Secret spaces default = %v, want 2", got)
+	}
+	if got := k8sSpacesSchema["minimum"]; got != float64(2) {
+		t.Errorf("K8s registry Secret spaces minimum = %v, want 2", got)
+	}
+	if got := k8sSpacesSchema["maximum"]; got != float64(9) {
+		t.Errorf("K8s registry Secret spaces maximum = %v, want 9", got)
 	}
 
 	timeProperties := mcpToolProperties(t, toolByName["time-converter"])
@@ -282,6 +350,7 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 		{"format-converter", map[string]any{"input": `{"hello":"world"}`}},
 		{"go-struct-generator", map[string]any{"input": `{"global":{"unit1":"test1","unit2":"test2","flower":"test"},"env":{"region":"reg1","cloud":"aws"}}`}},
 		{"generate-htpasswd", map[string]any{"username": "alice", "password": "test-password", "algorithm": "apr1"}},
+		{"k8s-registry-secret-generator", map[string]any{"registry": "registry.example.com", "username": "alice", "accessToken": "test-token", "name": "registry-creds", "spaces": 2}},
 		{"json-pretty", map[string]any{"input": `{"hello":"world"}`, "operation": "pretty", "spaces": 2}},
 		{"generate-password", map[string]any{"length": 16, "lowercase": true}},
 		{"generate-ssh-key", map[string]any{"algorithm": "ed25519", "email": "test@example.com"}},
@@ -304,8 +373,11 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 		args map[string]any
 	}{
 		{"base64-converter", map[string]any{"input": "not-base64!", "operation": "decode", "format": "standard"}},
+		{"go-struct-generator", map[string]any{"input": `{"name":"example"}`, "spaces": 1}},
 		{"generate-password", map[string]any{"length": 16, "uppercase": false, "lowercase": false, "numbers": false, "symbols": false}},
 		{"generate-ssh-key", map[string]any{"algorithm": "ecdsa"}},
+		{"k8s-registry-secret-generator", map[string]any{"registry": "registry.example.com", "username": "alice", "accessToken": "test-token", "name": "registry-creds", "spaces": 1}},
+		{"json-pretty", map[string]any{"input": `{"name":"example"}`, "operation": "pretty", "spaces": 10}},
 	} {
 		result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: call.name, Arguments: call.args})
 		if err != nil {

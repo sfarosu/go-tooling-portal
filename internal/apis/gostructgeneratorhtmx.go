@@ -17,7 +17,7 @@ type GoStructGeneratorHTMXInput struct {
 	Body       struct {
 		Input    string `json:"input" minLength:"1"`
 		TypeName string `json:"typeName,omitempty"`
-		Spaces   string `json:"spaces,omitempty" default:"4" doc:"Number of spaces for indentation (0-16)"`
+		Spaces   string `json:"spaces,omitempty" default:"4" doc:"Number of spaces for indentation (2-9)"`
 	}
 }
 
