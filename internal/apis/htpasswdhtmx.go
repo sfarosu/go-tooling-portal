@@ -65,7 +65,7 @@ var htpasswdResultTmpl = template.Must(template.New("htpasswd-result").Parse(`
 
 // RegisterHtpasswdHtmx registers the /api/htpasswd/htmx endpoint with the given Huma API
 func RegisterHtpasswdHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "generate-htpasswd-htmx",
 		Summary:       "Generate an htpasswd entry (HTMX)",
 		Description:   "Generates an Apache htpasswd entry. Requires the HX-Request: true header and returns an HTML fragment for HTMX.",
@@ -84,7 +84,7 @@ func RegisterHtpasswdHtmx(api huma.API) {
 				Description: "Invalid input or the required HX-Request: true header is missing.",
 			},
 		},
-	}, func(ctx context.Context, input *HtpasswdHTMXInput) (*HtpasswdHTMXOutput, error) {
+	}), func(ctx context.Context, input *HtpasswdHTMXInput) (*HtpasswdHTMXOutput, error) {
 		// Generate htpasswd
 		generatedHtPassword, err := service.GenerateHtpasswd(input.Body.Username, input.Body.Password, input.Body.Algorithm)
 		if err != nil {

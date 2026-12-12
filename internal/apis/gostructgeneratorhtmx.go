@@ -52,7 +52,7 @@ var goStructGeneratorResultTmpl = template.Must(template.New("gostructgenerator-
 
 // RegisterGoStructGeneratorHTMX registers the HTMX Go struct generator endpoint.
 func RegisterGoStructGeneratorHTMX(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "go-struct-generator-htmx",
 		Summary:       "Generate Go structs from JSON or YAML (HTMX)",
 		Description:   "Generates nested Go structs from a JSON or YAML object. Requires the HX-Request: true header.",
@@ -67,7 +67,7 @@ func RegisterGoStructGeneratorHTMX(api huma.API) {
 			},
 			"400": {Description: "Invalid input or the required HX-Request: true header is missing."},
 		},
-	}, func(ctx context.Context, input *GoStructGeneratorHTMXInput) (*GoStructGeneratorHTMXOutput, error) {
+	}), func(ctx context.Context, input *GoStructGeneratorHTMXInput) (*GoStructGeneratorHTMXOutput, error) {
 		spaces := defaultGoStructIndentationSpaces
 		var result string
 		var err error

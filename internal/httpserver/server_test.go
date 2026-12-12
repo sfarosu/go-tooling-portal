@@ -868,6 +868,49 @@ func Test_setupRouterOpenAPIDocumentation(t *testing.T) {
 	if _, ok := operation.Responses["200"].Content["text/html"]; !ok {
 		t.Fatal("HTMX endpoint does not document its HTML response")
 	}
+	for path, methods := range document.Paths {
+		for method, operation := range methods {
+			if _, ok := operation.Responses["500"]; !ok {
+				t.Errorf("%s %s does not document its possible 500 response", strings.ToUpper(method), path)
+			}
+			if _, ok := operation.Responses["413"]; !ok {
+				t.Errorf("%s %s does not document the request body limit response", strings.ToUpper(method), path)
+			} else if _, ok := operation.Responses["413"].Content["text/plain"]; !ok {
+				t.Errorf("%s %s does not document the 413 text response", strings.ToUpper(method), path)
+			} else if _, ok := operation.Responses["413"].Content["application/problem+json"]; !ok {
+				t.Errorf("%s %s does not document the 413 problem response", strings.ToUpper(method), path)
+			}
+			if strings.EqualFold(method, http.MethodPost) || strings.HasSuffix(path, "/htmx") {
+				if _, ok := operation.Responses["422"]; !ok {
+					t.Errorf("%s %s does not document request validation failures", strings.ToUpper(method), path)
+				} else if _, ok := operation.Responses["422"].Content["application/problem+json"]; !ok {
+					t.Errorf("%s %s does not document the 422 problem response body", strings.ToUpper(method), path)
+				}
+			}
+			if strings.EqualFold(method, http.MethodPost) {
+				for _, status := range []string{"408", "415"} {
+					if response, ok := operation.Responses[status]; !ok {
+						t.Errorf("%s %s does not document its possible %s response", strings.ToUpper(method), path, status)
+					} else if _, ok := response.Content["application/problem+json"]; !ok {
+						t.Errorf("%s %s does not document the %s problem response body", strings.ToUpper(method), path, status)
+					}
+				}
+			}
+			for _, status := range []string{"400", "500"} {
+				if response, ok := operation.Responses[status]; ok {
+					if _, ok := response.Content["application/problem+json"]; !ok {
+						t.Errorf("%s %s does not document the %s problem response body", strings.ToUpper(method), path, status)
+					}
+				}
+			}
+		}
+	}
+	gifError := document.Paths["/api/gifgenerator"]["post"].Responses["413"]
+	if gifError.Content == nil {
+		t.Fatal("GIF Generator 413 response is missing content types")
+	} else if _, ok := gifError.Content["application/problem+json"]; !ok {
+		t.Fatal("GIF Generator 413 response does not document its problem response body")
+	}
 }
 
 func Test_setupServer(t *testing.T) {

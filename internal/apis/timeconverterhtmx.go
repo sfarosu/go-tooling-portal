@@ -121,7 +121,7 @@ var timeconverterResultTmpl = template.Must(template.New("timeconverter-result")
 
 // RegisterTimeConverterHtmx registers the /api/timeconverter/htmx endpoint with the given Huma API
 func RegisterTimeConverterHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "time-converter-htmx",
 		Summary:       "Convert epoch and human-readable time (HTMX)",
 		Description:   "Converts between epoch timestamps and date/time values in the selected IANA timezone. Requires the HX-Request: true header and returns an HTML fragment for HTMX.",
@@ -140,7 +140,7 @@ func RegisterTimeConverterHtmx(api huma.API) {
 				Description: "Invalid input or the required HX-Request: true header is missing.",
 			},
 		},
-	}, func(ctx context.Context, input *TimeConverterHTMXInput) (*TimeConverterHTMXOutput, error) {
+	}), func(ctx context.Context, input *TimeConverterHTMXInput) (*TimeConverterHTMXOutput, error) {
 		// Create service request from input
 		req := &service.TimeConvertRequest{
 			EpochToHumanMode: input.Body.EpochToHumanMode,

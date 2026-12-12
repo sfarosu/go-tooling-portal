@@ -69,7 +69,7 @@ var jsonPrettyResultTmpl = template.Must(template.New("jsonpretty-result").Parse
 
 // RegisterJsonPrettyHtmx registers the /api/jsonpretty/htmx endpoint with the given Huma API
 func RegisterJsonPrettyHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "json-pretty-htmx",
 		Summary:       "Format or minify JSON (HTMX)",
 		Description:   "Formats JSON with the requested indentation or minifies it. Requires the HX-Request: true header and returns an HTML fragment for HTMX.",
@@ -88,7 +88,7 @@ func RegisterJsonPrettyHtmx(api huma.API) {
 				Description: "Invalid input or the required HX-Request: true header is missing.",
 			},
 		},
-	}, func(ctx context.Context, input *JsonPrettyHTMXInput) (*JsonPrettyHTMXOutput, error) {
+	}), func(ctx context.Context, input *JsonPrettyHTMXInput) (*JsonPrettyHTMXOutput, error) {
 		// Handle operation: pretty (default) or unpretty (minify)
 		op := input.Body.Operation
 		if op == "unpretty" {

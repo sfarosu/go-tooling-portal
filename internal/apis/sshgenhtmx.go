@@ -87,7 +87,7 @@ var sshgenResultTmpl = template.Must(template.New("sshgen-result").Parse(`
 
 // RegisterSSHGenHtmx registers the /api/sshgen/htmx endpoint with the given Huma API
 func RegisterSSHGenHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "generate-ssh-key-htmx",
 		Summary:       "Generate an SSH key pair (HTMX)",
 		Description:   "Generates an SSH key pair using the selected Ed25519, ECDSA, or RSA algorithm. Requires the HX-Request: true header and returns an HTML fragment for HTMX.",
@@ -106,7 +106,7 @@ func RegisterSSHGenHtmx(api huma.API) {
 				Description: "Invalid input, unsupported algorithm, or the required HX-Request: true header is missing.",
 			},
 		},
-	}, func(ctx context.Context, input *SSHGenHTMXInput) (*SSHGenHTMXOutput, error) {
+	}), func(ctx context.Context, input *SSHGenHTMXInput) (*SSHGenHTMXOutput, error) {
 		// Validate input; notice we don't validate the ecdsaBits and rsaBits in SSHGenInput using enums as the user will select a single algorithm
 		algo := input.Body.Algorithm
 		ecdsaBits := input.Body.EcdsaBits

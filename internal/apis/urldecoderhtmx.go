@@ -53,7 +53,7 @@ var urlDecoderResultTmpl = template.Must(template.New("urldecoder-result").Parse
 
 // RegisterURLDecoderHtmx registers the /api/urldecoder/htmx endpoint.
 func RegisterURLDecoderHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "url-decoder-htmx",
 		Summary:       "Parse and decode a URL (HTMX)",
 		Description:   "Parses a URL and displays its components and decoded query parameters. Requires the HX-Request: true header and returns an HTML fragment for HTMX.",
@@ -68,7 +68,7 @@ func RegisterURLDecoderHtmx(api huma.API) {
 			},
 			"400": {Description: "Invalid URL or the required HX-Request: true header is missing."},
 		},
-	}, func(ctx context.Context, input *URLDecoderHTMXInput) (*URLDecoderHTMXOutput, error) {
+	}), func(ctx context.Context, input *URLDecoderHTMXInput) (*URLDecoderHTMXOutput, error) {
 		result, err := service.URLDecode(input.Body.URL)
 		if err != nil {
 			if logger.Logger != nil {

@@ -33,7 +33,7 @@ type GIFGeneratorOutput struct {
 // RegisterGIFGenerator registers the multipart GIF generator API operation.
 func RegisterGIFGenerator(api huma.API) {
 	// Multipart uploads and binary responses are not supported as MCP tools.
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "gif-generator",
 		Summary:       "Create an animated GIF",
 		Description:   "Creates a GIF from two to fifteen JPEG or PNG images (150 MiB combined maximum, 13 megapixels and 4100 pixels per side per image, 195 megapixels combined). Each frame uses an adaptive palette and dithering, but GIF is limited to 256 colors per frame. An optional background color defaults to white; transparentBackground makes canvas padding and transparent PNG pixels transparent. GIF transparency is binary. loopCount is total plays, with 0 meaning infinite.",
@@ -53,7 +53,7 @@ func RegisterGIFGenerator(api huma.API) {
 			"400": {Description: "Invalid image, frame duration, background color, or play count."},
 			"413": {Description: "Combined image data exceeds the upload limit."},
 		},
-	}, func(_ context.Context, input *GIFGeneratorInput) (*GIFGeneratorOutput, error) {
+	}), func(_ context.Context, input *GIFGeneratorInput) (*GIFGeneratorOutput, error) {
 		form := input.RawBody.Data()
 		if form == nil {
 			return nil, huma.Error400BadRequest("image files and a frame duration are required")

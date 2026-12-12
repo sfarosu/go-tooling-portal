@@ -64,7 +64,7 @@ var formatconverterResultTmpl = template.Must(template.New("formatconverter-resu
 
 // RegisterFormatConverterHtmx registers the /api/formatconverter/htmx endpoint with the given Huma API
 func RegisterFormatConverterHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "format-converter-htmx",
 		Summary:       "Convert JSON and YAML (HTMX)",
 		Description:   "Converts JSON input to YAML or YAML input to JSON. Requires the HX-Request: true header and returns an HTML fragment for HTMX.",
@@ -83,7 +83,7 @@ func RegisterFormatConverterHtmx(api huma.API) {
 				Description: "Invalid input or the required HX-Request: true header is missing.",
 			},
 		},
-	}, func(ctx context.Context, input *FormatConverterHTMXInput) (*FormatConverterHTMXOutput, error) {
+	}), func(ctx context.Context, input *FormatConverterHTMXInput) (*FormatConverterHTMXOutput, error) {
 		// Process format conversion
 		formatConversion, err := service.FormatConvert(input.Body.Input)
 		if err != nil {

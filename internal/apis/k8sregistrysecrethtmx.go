@@ -57,7 +57,7 @@ var k8sRegistrySecretResultTmpl = template.Must(template.New("k8s-registry-secre
 
 // RegisterK8sRegistrySecretHTMX registers the HTMX endpoint for the generator.
 func RegisterK8sRegistrySecretHTMX(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "k8s-registry-secret-generator-htmx",
 		Summary:       "Generate a Kubernetes registry Secret (HTMX)",
 		Description:   "Generates a Kubernetes image pull Secret YAML manifest. Requires HX-Request: true and returns an HTML fragment.",
@@ -69,7 +69,7 @@ func RegisterK8sRegistrySecretHTMX(api huma.API) {
 			"200": {Description: "HTML fragment containing the Kubernetes Secret manifest or a user-visible error.", Content: map[string]*huma.MediaType{"text/html": {}}},
 			"400": {Description: "Invalid input or the required HX-Request: true header is missing."},
 		},
-	}, func(ctx context.Context, input *K8sRegistrySecretHTMXInput) (*K8sRegistrySecretHTMXOutput, error) {
+	}), func(ctx context.Context, input *K8sRegistrySecretHTMXInput) (*K8sRegistrySecretHTMXOutput, error) {
 		spaces := defaultK8sRegistrySecretIndentationSpaces
 		var err error
 		if input.Body.Spaces != "" {

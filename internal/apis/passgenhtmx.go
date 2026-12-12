@@ -69,7 +69,7 @@ var passgenResultTmpl = template.Must(template.New("passgen-result").Parse(`
 
 // RegisterPassgenHtmx registers the /api/passgen/htmx endpoint with the given Huma API
 func RegisterPassgenHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "generate-password-htmx",
 		Summary:       "Generate a random password (HTMX)",
 		Description:   "Generates a random password using the selected character sets. Requires the HX-Request: true header and returns an HTML fragment for HTMX.",
@@ -88,7 +88,7 @@ func RegisterPassgenHtmx(api huma.API) {
 				Description: "Invalid input or the required HX-Request: true header is missing.",
 			},
 		},
-	}, func(ctx context.Context, input *PassgenHTMXInput) (*PassgenHTMXOutput, error) {
+	}), func(ctx context.Context, input *PassgenHTMXInput) (*PassgenHTMXOutput, error) {
 		// Validate input
 		length, err := strconv.Atoi(input.Body.Length)
 		if err != nil || length <= 0 {

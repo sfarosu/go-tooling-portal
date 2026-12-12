@@ -49,7 +49,7 @@ var versionResultTmpl = template.Must(template.New("version-result").Parse(`
 
 // RegisterVersionHtmx registers the /api/version/htmx endpoint with the given Huma API
 func RegisterVersionHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "get-version-htmx",
 		Summary:       "Get the application version (HTMX)",
 		Description:   "Returns the running Go Tooling Portal application version in an HTML fragment. Requires the HX-Request: true header.",
@@ -68,7 +68,7 @@ func RegisterVersionHtmx(api huma.API) {
 				Description: "The application version could not be retrieved.",
 			},
 		},
-	}, func(ctx context.Context, input *VersionHTMXInput) (*VersionHTMXOutput, error) {
+	}), func(ctx context.Context, input *VersionHTMXInput) (*VersionHTMXOutput, error) {
 		// Validation: ensure we have version info
 		if version.Version == "" {
 			logError(ctx, "internal server error, unable to retrieve api version information")

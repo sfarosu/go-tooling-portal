@@ -128,6 +128,7 @@ func setupRouter() http.Handler {
 	apis.RegisterURLDecoderHtmx(humaAPI)
 	apis.RegisterVersion(humaAPI)
 	apis.RegisterVersionHtmx(humaAPI)
+	documentHTTPErrorResponses(humaAPI.OpenAPI())
 
 	apiEndpoints := make([]string, 0, len(humaAPI.OpenAPI().Paths))
 	for path := range humaAPI.OpenAPI().Paths {
@@ -141,6 +142,54 @@ func setupRouter() http.Handler {
 	router.Handle("/", generalutil.DisableDirListing(webassets.Files)(http.FileServer(http.FS(webassets.Files))))
 
 	return explainMCPGET(apis.WrapHTMXValidationErrors(router))
+}
+
+func documentHTTPErrorResponses(openAPI *huma.OpenAPI) {
+	for path, pathItem := range openAPI.Paths {
+		for _, operation := range []*huma.Operation{
+			pathItem.Get, pathItem.Post, pathItem.Put, pathItem.Delete,
+			pathItem.Options, pathItem.Head, pathItem.Patch, pathItem.Trace,
+		} {
+			if operation == nil {
+				continue
+			}
+			for _, status := range []string{"400", "500"} {
+				if response := operation.Responses[status]; response != nil {
+					if response.Content == nil {
+						response.Content = make(map[string]*huma.MediaType)
+					}
+					response.Content["application/problem+json"] = &huma.MediaType{
+						Schema: &huma.Schema{Ref: "#/components/schemas/ErrorModel"},
+					}
+				}
+			}
+
+			response := operation.Responses["413"]
+			if response == nil {
+				description := "Request body exceeds a configured request-size limit."
+				if path == "/api/gifgenerator" {
+					description = "Upload exceeds a configured request-body or combined image-data limit."
+				}
+				response = &huma.Response{Description: description}
+				operation.Responses["413"] = response
+			} else if path == "/api/gifgenerator" {
+				response.Description = "Upload exceeds a configured request-body or combined image-data limit."
+			}
+			if response.Content == nil {
+				response.Content = make(map[string]*huma.MediaType)
+			}
+			response.Content["text/plain"] = &huma.MediaType{Schema: &huma.Schema{Type: "string"}}
+			response.Content["application/problem+json"] = &huma.MediaType{
+				Schema: &huma.Schema{Ref: "#/components/schemas/ErrorModel"},
+			}
+
+			if path == "/api/gifgenerator" {
+				if response := operation.Responses["500"]; response != nil {
+					response.Content["text/plain"] = &huma.MediaType{Schema: &huma.Schema{Type: "string"}}
+				}
+			}
+		}
+	}
 }
 
 func explainMCPGET(next http.Handler) http.Handler {

@@ -66,7 +66,7 @@ var base64converterResultTmpl = template.Must(template.New("base64converter-resu
 
 // RegisterBase64ConverterHtmx registers the /api/base64converter/htmx endpoint with the given Huma API
 func RegisterBase64ConverterHtmx(api huma.API) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, withStandardErrorResponses(huma.Operation{
 		OperationID:   "base64-converter-htmx",
 		Summary:       "Encode or decode Base64 (HTMX)",
 		Description:   "Encodes or decodes a string using standard or URL-safe Base64. Requires the HX-Request: true header and returns an HTML fragment for HTMX.",
@@ -85,7 +85,7 @@ func RegisterBase64ConverterHtmx(api huma.API) {
 				Description: "Invalid input or the required HX-Request: true header is missing.",
 			},
 		},
-	}, func(ctx context.Context, input *Base64ConverterHTMXInput) (*Base64ConverterHTMXOutput, error) {
+	}), func(ctx context.Context, input *Base64ConverterHTMXInput) (*Base64ConverterHTMXOutput, error) {
 		// Perform base64 conversion
 		base64Conversion, err := service.Base64Convert(input.Body.Input, input.Body.Operation, input.Body.Format)
 		if err != nil {
