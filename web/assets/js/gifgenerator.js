@@ -287,7 +287,11 @@ document.addEventListener('DOMContentLoaded', () => {
       link.download = `${baseName}.gif`;
       link.textContent = `Download ${baseName}.gif`;
       link.className = 'btn btn-graphite';
-      downloadArea.append(link);
+      const preview = document.createElement('img');
+      preview.src = downloadUrl;
+      preview.alt = `Preview of ${baseName}.gif`;
+      preview.className = 'gif-result-preview mt-3 rounded';
+      downloadArea.append(link, preview);
       link.click();
       setStatus('', '');
     } catch (error) {
