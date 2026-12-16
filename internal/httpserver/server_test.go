@@ -110,6 +110,20 @@ func Test_setupRouterK8sRegistrySecretForm(t *testing.T) {
 	}
 }
 
+func Test_setupRouterK8sKubeconfigForm(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/k8skubeconfig.html", nil)
+	rr := httptest.NewRecorder()
+	setupRouter().ServeHTTP(rr, req)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("GET /k8skubeconfig.html returned status %d: %s", rr.Code, rr.Body.String())
+	}
+	for _, expected := range []string{`name="server"`, `name="token"`, `type="password"`, `name="caCertificate"`, `K8s Kubeconfig Generator`, `does not limit the token's permissions`} {
+		if !strings.Contains(rr.Body.String(), expected) {
+			t.Errorf("K8s Kubeconfig page does not contain %q", expected)
+		}
+	}
+}
+
 func Test_setupRouterBase64ConverterDefaultsToDecode(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/base64converter.html", nil)
 	rr := httptest.NewRecorder()
@@ -250,6 +264,7 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 		"get-version",
 		"go-struct-generator",
 		"json-pretty",
+		"k8s-kubeconfig-generator",
 		"k8s-registry-secret-generator",
 		"time-converter",
 		"url-decoder",
@@ -318,6 +333,15 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 	if got := k8sSpacesSchema["maximum"]; got != float64(9) {
 		t.Errorf("K8s registry Secret spaces maximum = %v, want 9", got)
 	}
+	kubeconfigProperties := mcpToolProperties(t, toolByName["k8s-kubeconfig-generator"])
+	if got := mcpToolProperty(t, kubeconfigProperties, "server")["minLength"]; got != float64(1) {
+		t.Errorf("K8s kubeconfig server minLength = %v, want 1", got)
+	}
+	kubeconfigSchema := toolByName["k8s-kubeconfig-generator"].InputSchema.(map[string]any)
+	kubeconfigRequired, ok := kubeconfigSchema["required"].([]any)
+	if !ok || len(kubeconfigRequired) != 2 {
+		t.Errorf("K8s kubeconfig required fields = %v, want server and token", kubeconfigSchema["required"])
+	}
 
 	timeProperties := mcpToolProperties(t, toolByName["time-converter"])
 	assertMCPToolEnum(t, mcpToolProperty(t, timeProperties, "precision"), "seconds", "millis", "micros")
@@ -351,6 +375,7 @@ func Test_mcpEndpointExposesJSONOperationsAsTools(t *testing.T) {
 		{"go-struct-generator", map[string]any{"input": `{"global":{"unit1":"test1","unit2":"test2","flower":"test"},"env":{"region":"reg1","cloud":"aws"}}`}},
 		{"generate-htpasswd", map[string]any{"username": "alice", "password": "test-password", "algorithm": "apr1"}},
 		{"k8s-registry-secret-generator", map[string]any{"registry": "registry.example.com", "username": "alice", "accessToken": "test-token", "name": "registry-creds", "spaces": 2}},
+		{"k8s-kubeconfig-generator", map[string]any{"server": "https://kubernetes.example.com", "token": "test-token", "namespace": "apps"}},
 		{"json-pretty", map[string]any{"input": `{"hello":"world"}`, "operation": "pretty", "spaces": 2}},
 		{"generate-password", map[string]any{"length": 16, "lowercase": true}},
 		{"generate-ssh-key", map[string]any{"algorithm": "ed25519", "email": "test@example.com"}},

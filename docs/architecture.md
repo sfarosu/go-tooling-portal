@@ -27,6 +27,7 @@ Keep business logic in `internal/service`. The API and HTMX handlers validate tr
 | Go struct | `gostructgenerator.go` | `gostructgenerator.go` | `gostructgeneratorhtmx.go`, `web/gostructgenerator.html` | `go-struct-generator` |
 | Htpasswd | `htpasswd.go` | `htpasswd.go` | `htpasswdhtmx.go`, `web/htpasswd.html` | `generate-htpasswd` |
 | K8s Registry Secret | `k8sregistrysecret.go` | `k8sregistrysecret.go` | `k8sregistrysecrethtmx.go`, `web/k8sregistrysecret.html` | `k8s-registry-secret-generator` |
+| K8s Kubeconfig | `k8skubeconfig.go` | `k8skubeconfig.go` | `k8skubeconfightmx.go`, `web/k8skubeconfig.html` | `k8s-kubeconfig-generator` |
 | JSON | `jsonpretty.go` | `jsonpretty.go` | `jsonprettyhtmx.go`, `web/jsonpretty.html` | `json-pretty` |
 | Password | `passgen.go` | `passgen.go` | `passgenhtmx.go`, `web/passgen.html` | `generate-password` |
 | SSH key | `sshgen.go` | `sshgen.go` | `sshgenhtmx.go`, `web/sshgen.html` | `generate-ssh-key` |
