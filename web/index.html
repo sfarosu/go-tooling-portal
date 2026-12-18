@@ -30,7 +30,7 @@
         <div class="container">
             <div class="d-flex flex-column gap-4">
                 <div class="section-box mb-0">
-                    <h4 class="mb-4 mt-1 text-center">Text &amp; Data</h4>
+                    <h4 class="mb-4 mt-1 text-center">Developer Tools</h4>
                     <div class="tool-grid">
                         <a href="base64converter.html" class="tool-tile">
                             <span class="tool-tile-icon bg-primary bg-opacity-25">
@@ -68,11 +68,29 @@
                                 <span class="tool-tile-description">Decode URL components and query parameters</span>
                             </span>
                         </a>
+                        <a href="gostructgenerator.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-braces" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">Go Struct Generator</span>
+                                <span class="tool-tile-description">Generate Go structs from JSON or YAML</span>
+                            </span>
+                        </a>
                     </div>
                 </div>
                 <div class="section-box mb-0">
                     <h4 class="mb-4 mt-1 text-center">Security &amp; Credentials</h4>
                     <div class="tool-grid">
+                        <a href="passgen.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-shuffle" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">Password Generator</span>
+                                <span class="tool-tile-description">Generate random passwords</span>
+                            </span>
+                        </a>
                         <a href="htpasswd.html" class="tool-tile">
                             <span class="tool-tile-icon bg-primary bg-opacity-25">
                                 <i class="bi bi-file-lock" aria-hidden="true"></i>
@@ -80,6 +98,15 @@
                             <span class="tool-tile-content">
                                 <span class="tool-tile-title">Htpasswd Generator</span>
                                 <span class="tool-tile-description">Generate htpasswd entries</span>
+                            </span>
+                        </a>
+                        <a href="sshgen.html" class="tool-tile">
+                            <span class="tool-tile-icon bg-primary bg-opacity-25">
+                                <i class="bi bi-key" aria-hidden="true"></i>
+                            </span>
+                            <span class="tool-tile-content">
+                                <span class="tool-tile-title">SSH Key Generator</span>
+                                <span class="tool-tile-description">Generate SSH key pairs</span>
                             </span>
                         </a>
                         <a href="k8sregistrysecret.html" class="tool-tile">
@@ -100,24 +127,21 @@
                                 <span class="tool-tile-description">Build kubeconfig YAML from an existing service account token</span>
                             </span>
                         </a>
-                        <a href="passgen.html" class="tool-tile">
+                    </div>
+                </div>
+                <div class="section-box mb-0">
+                    <h4 class="mb-4 mt-1 text-center">Images &amp; Files</h4>
+                    <div class="tool-grid">
+                        <a href="gifgenerator.html" class="tool-tile">
                             <span class="tool-tile-icon bg-primary bg-opacity-25">
-                                <i class="bi bi-shuffle" aria-hidden="true"></i>
+                                <i class="bi bi-images" aria-hidden="true"></i>
                             </span>
                             <span class="tool-tile-content">
-                                <span class="tool-tile-title">Password Generator</span>
-                                <span class="tool-tile-description">Generate random passwords</span>
+                                <span class="tool-tile-title">GIF Generator</span>
+                                <span class="tool-tile-description">Create an animated GIF from images</span>
                             </span>
                         </a>
-                        <a href="sshgen.html" class="tool-tile">
-                            <span class="tool-tile-icon bg-primary bg-opacity-25">
-                                <i class="bi bi-key" aria-hidden="true"></i>
-                            </span>
-                            <span class="tool-tile-content">
-                                <span class="tool-tile-title">SSH Key Generator</span>
-                                <span class="tool-tile-description">Generate SSH key pairs</span>
-                            </span>
-                        </a>
+                        <a href="epubmetadata.html" class="tool-tile"><span class="tool-tile-icon bg-primary bg-opacity-25"><i class="bi bi-book" aria-hidden="true"></i></span><span class="tool-tile-content"><span class="tool-tile-title">EPUB Metadata Editor</span><span class="tool-tile-description">Edit book metadata and cover art</span></span></a>
                     </div>
                 </div>
                 <div class="section-box mb-0">
@@ -130,40 +154,6 @@
                             <span class="tool-tile-content">
                                 <span class="tool-tile-title">Time Converter</span>
                                 <span class="tool-tile-description">Convert between epoch and human time</span>
-                            </span>
-                        </a>
-                    </div>
-                </div>
-                <div class="section-box mb-0">
-                    <h4 class="mb-4 mt-1 text-center">Images &amp; Media</h4>
-                    <div class="tool-grid">
-                        <a href="gifgenerator.html" class="tool-tile">
-                            <span class="tool-tile-icon bg-primary bg-opacity-25">
-                                <i class="bi bi-images" aria-hidden="true"></i>
-                            </span>
-                            <span class="tool-tile-content">
-                                <span class="tool-tile-title">GIF Generator</span>
-                                <span class="tool-tile-description">Create an animated GIF from images</span>
-                            </span>
-                        </a>
-                    </div>
-                </div>
-                <div class="section-box mb-0">
-                    <h4 class="mb-4 mt-1 text-center">Files &amp; Documents</h4>
-                    <div class="tool-grid">
-                        <a href="epubmetadata.html" class="tool-tile"><span class="tool-tile-icon bg-primary bg-opacity-25"><i class="bi bi-book" aria-hidden="true"></i></span><span class="tool-tile-content"><span class="tool-tile-title">EPUB Metadata Editor</span><span class="tool-tile-description">Edit book metadata and cover art</span></span></a>
-                    </div>
-                </div>
-                <div class="section-box mb-0">
-                    <h4 class="mb-4 mt-1 text-center">Developer Tools</h4>
-                    <div class="tool-grid">
-                        <a href="gostructgenerator.html" class="tool-tile">
-                            <span class="tool-tile-icon bg-primary bg-opacity-25">
-                                <i class="bi bi-braces" aria-hidden="true"></i>
-                            </span>
-                            <span class="tool-tile-content">
-                                <span class="tool-tile-title">Go Struct Generator</span>
-                                <span class="tool-tile-description">Generate Go structs from JSON or YAML</span>
                             </span>
                         </a>
                     </div>

@@ -166,12 +166,10 @@ func Test_setupRouterIndexListsGIFGenerator(t *testing.T) {
 
 func Test_setupRouterUsesConsistentToolCategoryOrder(t *testing.T) {
 	categories := []string{
-		"Text &amp; Data",
-		"Security &amp; Credentials",
-		"Date &amp; Time",
-		"Images &amp; Media",
-		"Files &amp; Documents",
 		"Developer Tools",
+		"Security &amp; Credentials",
+		"Images &amp; Files",
+		"Date &amp; Time",
 	}
 	for _, path := range []string{"/", "/navbar.html", "/navbar-index.html"} {
 		t.Run(path, func(t *testing.T) {
@@ -189,6 +187,16 @@ func Test_setupRouterUsesConsistentToolCategoryOrder(t *testing.T) {
 				if got := strings.Count(rr.Body.String(), `class="section-box mb-0"`); got != len(categories) {
 					t.Errorf("homepage has %d category panels, want %d", got, len(categories))
 				}
+				body := rr.Body.String()
+				developerTools := strings.Index(body, "Developer Tools")
+				goStruct := strings.Index(body, `href="gostructgenerator.html"`)
+				security := strings.Index(body, "Security &amp; Credentials")
+				if developerTools < 0 || goStruct <= developerTools || security <= goStruct {
+					t.Error("Go Struct Generator is not listed inside the Developer Tools section")
+				}
+				if strings.Contains(body, "Text &amp; Data") || strings.Count(body, "Developer Tools") != 1 {
+					t.Error("homepage contains a stale or duplicate tool category")
+				}
 			}
 			lastIndex := -1
 			for _, category := range categories {
@@ -197,6 +205,32 @@ func Test_setupRouterUsesConsistentToolCategoryOrder(t *testing.T) {
 					t.Errorf("category %q is missing or out of order on %s", category, path)
 				}
 				lastIndex = index
+			}
+			body := rr.Body.String()
+			if strings.Contains(body, "Images &amp; Media") || strings.Contains(body, "Files &amp; Documents") {
+				t.Errorf("%s contains a removed tool category", path)
+			}
+			securityTools := []string{
+				`href="passgen.html"`,
+				`href="htpasswd.html"`,
+				`href="sshgen.html"`,
+				`href="k8sregistrysecret.html"`,
+				`href="k8skubeconfig.html"`,
+			}
+			security := strings.Index(body, "Security &amp; Credentials")
+			lastSecurityTool := security
+			for _, tool := range securityTools {
+				index := strings.Index(body, tool)
+				if security < 0 || index <= lastSecurityTool {
+					t.Errorf("security tool %s is missing or out of order on %s", tool, path)
+				}
+				lastSecurityTool = index
+			}
+			imagesFiles := strings.Index(body, "Images &amp; Files")
+			epub := strings.Index(body, `href="epubmetadata.html"`)
+			dateTime := strings.Index(body, "Date &amp; Time")
+			if imagesFiles < 0 || epub <= imagesFiles || dateTime <= epub {
+				t.Errorf("EPUB Metadata Editor is not listed under Images & Files before Date & Time on %s", path)
 			}
 		})
 	}
