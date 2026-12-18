@@ -83,8 +83,18 @@ func openEPUB(data []byte) (*epubArchive, error) {
 	if len(zr.File) == 0 || len(zr.File) > maxEPUBEntries {
 		return nil, errors.New("EPUB has an invalid number of archive entries")
 	}
-	if zr.File[0].Name != "mimetype" || zr.File[0].Method != zip.Store {
-		return nil, errors.New("EPUB mimetype entry must be first and uncompressed")
+	mimetypeFound := false
+	for _, f := range zr.File {
+		if f.Name != "mimetype" {
+			continue
+		}
+		if f.Method != zip.Store {
+			return nil, errors.New("EPUB mimetype entry must be uncompressed")
+		}
+		mimetypeFound = true
+	}
+	if !mimetypeFound {
+		return nil, errors.New("EPUB mimetype entry is missing")
 	}
 	a := &epubArchive{files: make(map[string][]byte), order: make([]string, 0, len(zr.File))}
 	var expanded int64
@@ -282,17 +292,26 @@ func EPUBEdit(data []byte, title, author, description, language, publisher strin
 	a.files[a.packagePath] = updated
 	var out bytes.Buffer
 	zw := zip.NewWriter(&out)
-	for _, name := range a.order {
-		header := &zip.FileHeader{Name: name, Method: zip.Deflate}
-		if name == "mimetype" {
-			header.Method = zip.Store
-		}
+	writeEntry := func(name string, method uint16) error {
+		header := &zip.FileHeader{Name: name, Method: method}
 		w, err := zw.CreateHeader(header)
 		if err != nil {
-			return nil, fmt.Errorf("write EPUB: %w", err)
+			return fmt.Errorf("write EPUB: %w", err)
 		}
 		if _, err := w.Write(a.files[name]); err != nil {
-			return nil, fmt.Errorf("write EPUB: %w", err)
+			return fmt.Errorf("write EPUB: %w", err)
+		}
+		return nil
+	}
+	if err := writeEntry("mimetype", zip.Store); err != nil {
+		return nil, err
+	}
+	for _, name := range a.order {
+		if name == "mimetype" {
+			continue
+		}
+		if err := writeEntry(name, zip.Deflate); err != nil {
+			return nil, err
 		}
 	}
 	if err := zw.Close(); err != nil {

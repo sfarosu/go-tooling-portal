@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"io"
 	"path"
 	"strings"
 	"testing"
@@ -176,6 +177,72 @@ func TestEPUBEditAddsCoverDeclarationWhenMissing(t *testing.T) {
 func TestEPUBRejectsInvalidArchive(t *testing.T) {
 	if _, err := EPUBInspect([]byte("not an epub")); err == nil {
 		t.Fatal("expected invalid EPUB to be rejected")
+	}
+}
+
+func TestEPUBEditAcceptsAndNormalizesMisorderedMimetype(t *testing.T) {
+	original := testEPUB(t)
+	reader, err := zip.NewReader(bytes.NewReader(original), int64(len(original)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var reordered bytes.Buffer
+	writer := zip.NewWriter(&reordered)
+	orderedFiles := make([]*zip.File, 0, len(reader.File))
+	for _, file := range reader.File {
+		if file.Name == "META-INF/container.xml" {
+			orderedFiles = append(orderedFiles, file)
+		}
+	}
+	for _, file := range reader.File {
+		if file.Name != "mimetype" && file.Name != "META-INF/container.xml" {
+			orderedFiles = append(orderedFiles, file)
+		}
+	}
+	for _, file := range reader.File {
+		if file.Name == "mimetype" {
+			orderedFiles = append(orderedFiles, file)
+		}
+	}
+	for _, file := range orderedFiles {
+		input, err := file.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, readErr := io.ReadAll(input)
+		closeErr := input.Close()
+		if readErr != nil {
+			t.Fatal(readErr)
+		}
+		if closeErr != nil {
+			t.Fatal(closeErr)
+		}
+		header := file.FileHeader
+		output, err := writer.CreateHeader(&header)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := output.Write(data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := EPUBInspect(reordered.Bytes()); err != nil {
+		t.Fatalf("inspection rejected an EPUB whose mimetype entry is not first: %v", err)
+	}
+	updated, err := EPUBEdit(reordered.Bytes(), "Updated title", "", "", "", "", nil)
+	if err != nil {
+		t.Fatalf("editing EPUB with misordered mimetype failed: %v", err)
+	}
+	updatedReader, err := zip.NewReader(bytes.NewReader(updated), int64(len(updated)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(updatedReader.File) == 0 || updatedReader.File[0].Name != "mimetype" || updatedReader.File[0].Method != zip.Store {
+		t.Fatal("edited EPUB did not put the uncompressed mimetype entry first")
 	}
 }
 
