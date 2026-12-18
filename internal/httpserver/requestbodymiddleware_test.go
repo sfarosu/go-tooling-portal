@@ -67,6 +67,25 @@ func Test_requestBodyLimitMiddlewareRejectsOversizedGIFRequest(t *testing.T) {
 	}
 }
 
+func Test_requestBodyLimitMiddlewareAllowsMaximumEPUBUploadWithMultipartOverhead(t *testing.T) {
+	called := false
+	handler := requestBodyLimitMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		called = true
+	}))
+
+	request := httptest.NewRequest(http.MethodPost, "/api/epubmetadata/inspect", nil)
+	request.ContentLength = maxEPUBRequestBodyBytes
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+	}
+	if !called {
+		t.Fatal("maximum EPUB multipart request was rejected")
+	}
+}
+
 func Test_extendGIFRequestDeadlines(t *testing.T) {
 	writer := &deadlineTestResponseWriter{ResponseWriter: httptest.NewRecorder()}
 	started := time.Now()
@@ -75,6 +94,22 @@ func Test_extendGIFRequestDeadlines(t *testing.T) {
 	}
 
 	minimumDeadline := started.Add(gifRequestTimeout - time.Second)
+	if writer.readDeadline.Before(minimumDeadline) {
+		t.Errorf("read deadline = %v, want at least %v", writer.readDeadline, minimumDeadline)
+	}
+	if writer.writeDeadline.Before(minimumDeadline) {
+		t.Errorf("write deadline = %v, want at least %v", writer.writeDeadline, minimumDeadline)
+	}
+}
+
+func Test_extendEPUBRequestDeadlines(t *testing.T) {
+	writer := &deadlineTestResponseWriter{ResponseWriter: httptest.NewRecorder()}
+	started := time.Now()
+	if err := extendEPUBRequestDeadlines(writer); err != nil {
+		t.Fatalf("extend EPUB request deadlines: %v", err)
+	}
+
+	minimumDeadline := started.Add(epubRequestTimeout - time.Second)
 	if writer.readDeadline.Before(minimumDeadline) {
 		t.Errorf("read deadline = %v, want at least %v", writer.readDeadline, minimumDeadline)
 	}

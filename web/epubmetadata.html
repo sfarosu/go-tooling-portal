@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EPUB Metadata Editor - Go Tooling Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Edit EPUB book metadata and cover art">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="assets/js/vendor/jszip.min.js"></script>
+    <script src="assets/js/vendor/epub.min.js"></script>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="assets/js/common.js"></script>
+    <script src="assets/js/epubmetadata.js" defer></script>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+</head>
+<body>
+    <div hx-get="navbar.html" hx-trigger="load"></div>
+    <main class="main-content"><div class="container"><div class="mt-2 mb-5">
+        <h3 class="text-center fw-bold mb-5" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Edit an EPUB's metadata and cover image, preview your changes, and download the edited book.">EPUB Metadata Editor</h3>
+        <div class="section-box mb-4">
+            <label for="epub-file" class="form-label">EPUB book</label>
+            <div id="epub-drop-area" class="px-4 py-4 text-center mb-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-12 col-lg-7">
+                        <i class="bi bi-cloud-arrow-up fs-2" aria-hidden="true"></i>
+                        <p>Drop an EPUB here or choose a file to inspect and edit (up to 100 MiB). Files are not retained.</p>
+                        <button id="epub-browse" class="btn btn-graphite" type="button">Choose EPUB</button>
+                        <input id="epub-file" class="d-none" type="file" accept=".epub,application/epub+zip">
+                        <div id="epub-status" class="mt-2" role="status" aria-live="polite"></div>
+                    </div>
+                    <div class="col-12 col-lg-5 text-start">
+                        <div id="epub-file-info" class="epub-file-details" hidden>
+                            <div><span class="epub-file-label">File</span><span id="epub-file-name" class="epub-file-value"></span></div>
+                            <div><span class="epub-file-label">Size</span><span id="epub-file-size" class="epub-file-value"></span></div>
+                            <div><span class="epub-file-label">EPUB version</span><span id="epub-file-version" class="epub-file-value"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="epub-editor" class="section-box" hidden>
+            <div class="row g-4">
+                <div class="col-12 col-lg-4">
+                    <div class="row g-3">
+                        <div class="col-12"><label for="epub-title" class="form-label">Title</label><input id="epub-title" class="form-control custom-input" maxlength="500"></div>
+                        <div class="col-12"><label for="epub-author" class="form-label">Author</label><input id="epub-author" class="form-control custom-input" maxlength="500"></div>
+                        <div class="col-12"><label for="epub-description" class="form-label">Description</label><textarea id="epub-description" class="form-control custom-input" rows="4" maxlength="10000"></textarea></div>
+                        <div class="col-md-6"><label for="epub-language" class="form-label">Language</label><input id="epub-language" class="form-control custom-input" maxlength="50"></div>
+                        <div class="col-md-6"><label for="epub-publisher" class="form-label">Publisher</label><input id="epub-publisher" class="form-control custom-input" maxlength="500"></div>
+                        <div class="col-12">
+                            <label for="epub-cover-browse" class="form-label">Replace cover image (optional)</label>
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <button id="epub-cover-browse" class="btn btn-graphite" type="button">Choose cover image</button>
+                                <span id="epub-cover-name" class="text-light">No replacement selected</span>
+                            </div>
+                            <input id="epub-cover" class="visually-hidden" type="file" accept="image/jpeg,image/png" tabindex="-1" aria-hidden="true">
+                        </div>
+                    </div>
+                    <button id="epub-download" class="btn btn-graphite mt-4" type="button" disabled>Download edited EPUB</button>
+                    <div id="epub-edit-status" class="mt-2" role="status" aria-live="polite"></div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label class="form-label d-block text-center">Cover Page Preview</label>
+                    <div class="epub-cover-page-frame">
+                        <img id="epub-cover-page-image" class="epub-cover-page-image" alt="Book cover artwork" hidden>
+                        <div id="epub-cover-page-empty" class="epub-cover-page-empty"><i class="bi bi-image fs-2" aria-hidden="true"></i><div>Cover artwork preview</div></div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label class="form-label d-block text-center">Book Preview</label>
+                    <div id="epub-reader" class="epub-reader-frame" aria-label="EPUB book preview"></div>
+                    <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
+                        <button id="epub-previous" class="btn btn-graphite epub-page-control" type="button" aria-label="Previous page" disabled><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                        <button id="epub-next" class="btn btn-graphite epub-page-control" type="button" aria-label="Next page" disabled><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div></div></main>
+    <div hx-get="footer.html" hx-trigger="load"></div>
+</body>
+</html>

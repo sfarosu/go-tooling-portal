@@ -9,6 +9,7 @@ A simple, fast, self-hosted web app with handy developer tools so you can avoid 
 - **Htpasswd Generator**: Generate htpasswd entries using Apache-variant MD5 (`apr1`), MD5, SHA256, or SHA512.
 - **K8s Registry Secret Generator**: Generate Kubernetes image pull Secret manifests for container registries.
 - **K8s Kubeconfig Generator**: Generate kubeconfig files from an API server address and an existing service account token.
+- **EPUB Metadata Editor**: Edit EPUB title, author, description, language, publisher, and cover image.
 - **Password Generator**: Generate random passwords with a configurable length and character sets.
 - **SSH Key Generator**: Generate SSH key pairs.
 - **JSON Prettifier**: Format or minify JSON.

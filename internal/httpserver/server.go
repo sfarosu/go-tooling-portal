@@ -88,6 +88,7 @@ func setupRouter() http.Handler {
 		{Name: "Base64 Converter", Description: "Encode and decode standard or URL-safe Base64."},
 		{Name: "Format Converter", Description: "Convert data between JSON and YAML."},
 		{Name: "GIF Generator", Description: "Create an animated GIF from JPEG or PNG images."},
+		{Name: "EPUB Metadata Editor", Description: "Inspect and edit EPUB metadata and cover images."},
 		{Name: "Go Struct Generator", Description: "Generate nested Go structs from JSON or YAML."},
 		{Name: "Htpasswd Generator", Description: "Generate Apache htpasswd entries."},
 		{Name: "K8s Registry Secret Generator", Description: "Generate Kubernetes image pull Secret manifests for container registries."},
@@ -111,6 +112,7 @@ func setupRouter() http.Handler {
 	apis.RegisterFormatConverter(humaAPI)
 	apis.RegisterFormatConverterHtmx(humaAPI)
 	apis.RegisterGIFGenerator(humaAPI)
+	apis.RegisterEPUBMetadata(humaAPI)
 	apis.RegisterGoStructGenerator(humaAPI)
 	apis.RegisterGoStructGeneratorHTMX(humaAPI)
 	apis.RegisterHtpasswd(humaAPI)

@@ -57,6 +57,8 @@ func Test_setupRouterServesEmbeddedAssets(t *testing.T) {
 		{path: "/jsonpretty.html", contentType: "text/html", bodyContains: `rows="28"`, status: http.StatusOK},
 		{path: "/urldecoder.html", contentType: "text/html", bodyContains: `rows="20"`, status: http.StatusOK},
 		{path: "/gifgenerator.html", contentType: "text/html", bodyContains: `id="gif-generator-form"`, status: http.StatusOK},
+		{path: "/epubmetadata.html", contentType: "text/html", bodyContains: `id="epub-editor"`, status: http.StatusOK},
+		{path: "/assets/js/epubmetadata.js", contentType: "javascript", bodyContains: "/api/epubmetadata/inspect", status: http.StatusOK},
 		{path: "/assets/js/gifgenerator.js", contentType: "javascript", bodyContains: "gif-generator-form", status: http.StatusOK},
 		{path: "/assets/js/common.js", contentType: "javascript", bodyContains: "copyToClipboard", status: http.StatusOK},
 		{path: "/assets/js/index.js", contentType: "javascript", bodyContains: "initSearch", status: http.StatusOK},
@@ -117,10 +119,21 @@ func Test_setupRouterK8sKubeconfigForm(t *testing.T) {
 	if rr.Code != http.StatusOK {
 		t.Fatalf("GET /k8skubeconfig.html returned status %d: %s", rr.Code, rr.Body.String())
 	}
-	for _, expected := range []string{`name="server"`, `name="token"`, `type="password"`, `name="caCertificate"`, `K8s Kubeconfig Generator`, `does not limit the token's permissions`} {
+	for _, expected := range []string{
+		`name="server"`,
+		`name="token"`,
+		`type="password"`,
+		`name="caCertificate"`,
+		`Cluster CA PEM certificate (optional)`,
+		`K8s Kubeconfig Generator`,
+		`title="Build a kubeconfig using a service account token you already have. This tool does not connect to your cluster or issue tokens."`,
+	} {
 		if !strings.Contains(rr.Body.String(), expected) {
 			t.Errorf("K8s Kubeconfig page does not contain %q", expected)
 		}
+	}
+	if strings.Contains(rr.Body.String(), "does not limit the token's permissions") {
+		t.Error("K8s Kubeconfig page contains the removed warning")
 	}
 }
 
@@ -157,6 +170,7 @@ func Test_setupRouterUsesConsistentToolCategoryOrder(t *testing.T) {
 		"Security &amp; Credentials",
 		"Date &amp; Time",
 		"Images &amp; Media",
+		"Files &amp; Documents",
 		"Developer Tools",
 	}
 	for _, path := range []string{"/", "/navbar.html", "/navbar-index.html"} {
@@ -869,6 +883,18 @@ func Test_setupRouterOpenAPIDocumentation(t *testing.T) {
 	}
 	if _, ok := gifOperation.Responses["200"].Content["image/gif"]; !ok {
 		t.Fatal("GIF Generator does not document its binary GIF response")
+	}
+	for _, operationPath := range []string{"/api/epubmetadata/inspect", "/api/epubmetadata/edit"} {
+		operation, ok := document.Paths[operationPath]["post"]
+		if !ok {
+			t.Fatalf("OpenAPI document is missing POST %s", operationPath)
+		}
+		if _, ok := operation.RequestBody.Content["multipart/form-data"]; !ok {
+			t.Errorf("EPUB operation %s does not document multipart upload", operationPath)
+		}
+	}
+	if _, ok := document.Paths["/api/epubmetadata/edit"]["post"].Responses["200"].Content["application/epub+zip"]; !ok {
+		t.Error("EPUB edit operation does not document its binary EPUB response")
 	}
 
 	operation, ok := document.Paths["/api/urldecoder/htmx"]["post"]
