@@ -108,7 +108,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/json",
+            "value": "text/html",
             "description": "",
             "disabled": false,
             "type": "default"
@@ -206,7 +206,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/json",
+            "value": "text/html",
             "description": "",
             "disabled": false,
             "type": "default"
@@ -304,7 +304,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/json",
+            "value": "text/html",
             "description": "",
             "disabled": false,
             "type": "default"
@@ -402,7 +402,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/json",
+            "value": "text/html",
             "description": "",
             "disabled": false,
             "type": "default"
@@ -500,7 +500,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/json",
+            "value": "text/html",
             "description": "",
             "disabled": false,
             "type": "default"
@@ -598,7 +598,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/json",
+            "value": "text/html",
             "description": "",
             "disabled": false,
             "type": "default"
@@ -696,7 +696,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/json",
+            "value": "text/html",
             "description": "",
             "disabled": false,
             "type": "default"
@@ -794,7 +794,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/json",
+            "value": "text/html",
             "description": "",
             "disabled": false,
             "type": "default"
@@ -837,6 +837,498 @@
               "language": "json"
             }
           }
+        }
+      }
+    },
+    {
+      "name": "GoStructGenerator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "",
+        "url": {
+          "raw": "http://localhost:8100/api/gostructgenerator",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "gostructgenerator"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"input\": \"{\\\"name\\\":\\\"Alice\\\",\\\"age\\\":30,\\\"active\\\":true}\",\n  \"typeName\": \"User\",\n  \"spaces\": 4\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GoStructGeneratorHtmx",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/html",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "HX-Request",
+            "value": "true",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "",
+        "url": {
+          "raw": "http://localhost:8100/api/gostructgenerator/htmx",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "gostructgenerator",
+            "htmx"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"input\": \"{\\\"name\\\":\\\"Alice\\\",\\\"age\\\":30,\\\"active\\\":true}\",\n  \"typeName\": \"User\",\n  \"spaces\": \"4\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "K8sRegistrySecret",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "",
+        "url": {
+          "raw": "http://localhost:8100/api/k8sregistrysecret",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "k8sregistrysecret"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registry\": \"registry.example.com\",\n  \"username\": \"example-user\",\n  \"accessToken\": \"replace-with-registry-token\",\n  \"name\": \"registry-creds\",\n  \"namespace\": \"apps\",\n  \"spaces\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "K8sRegistrySecretHtmx",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/html",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "HX-Request",
+            "value": "true",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "",
+        "url": {
+          "raw": "http://localhost:8100/api/k8sregistrysecret/htmx",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "k8sregistrysecret",
+            "htmx"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registry\": \"registry.example.com\",\n  \"username\": \"example-user\",\n  \"accessToken\": \"replace-with-registry-token\",\n  \"name\": \"registry-creds\",\n  \"namespace\": \"apps\",\n  \"spaces\": \"2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "K8sKubeconfig",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "",
+        "url": {
+          "raw": "http://localhost:8100/api/k8skubeconfig",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "k8skubeconfig"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"server\": \"https://kubernetes.example.com:6443\",\n  \"token\": \"replace-with-service-account-token\",\n  \"namespace\": \"apps\",\n  \"clusterName\": \"production\",\n  \"userName\": \"deploy-bot\",\n  \"contextName\": \"deploy-bot@production\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "K8sKubeconfigHtmx",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/html",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "HX-Request",
+            "value": "true",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "",
+        "url": {
+          "raw": "http://localhost:8100/api/k8skubeconfig/htmx",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "k8skubeconfig",
+            "htmx"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"server\": \"https://kubernetes.example.com:6443\",\n  \"token\": \"replace-with-service-account-token\",\n  \"namespace\": \"apps\",\n  \"clusterName\": \"production\",\n  \"userName\": \"deploy-bot\",\n  \"contextName\": \"deploy-bot@production\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GIFGenerator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "image/gif",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "Replace the image src paths with local JPEG or PNG files. Add 2–15 files using the repeated images field.",
+        "url": {
+          "raw": "http://localhost:8100/api/gifgenerator",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "gifgenerator"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "images",
+              "type": "file",
+              "src": [
+                "path/to/image-1.jpg"
+              ],
+              "disabled": false
+            },
+            {
+              "key": "images",
+              "type": "file",
+              "src": [
+                "path/to/image-2.jpg"
+              ],
+              "disabled": false
+            },
+            {
+              "key": "delaySeconds",
+              "value": "1",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "backgroundColor",
+              "value": "#ffffff",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "transparentBackground",
+              "value": "false",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "loopCount",
+              "value": "0",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "EPUBMetadataInspect",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "Replace the book src path with a local EPUB file.",
+        "url": {
+          "raw": "http://localhost:8100/api/epubmetadata/inspect",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "epubmetadata",
+            "inspect"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "book",
+              "type": "file",
+              "src": [
+                "path/to/book.epub"
+              ],
+              "disabled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "EPUBMetadataEdit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/epub+zip",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "Replace the book src path and, when replacing the cover, the cover src path with local files. Remove optional form fields you do not want to change.",
+        "url": {
+          "raw": "http://localhost:8100/api/epubmetadata/edit",
+          "protocol": "http",
+          "host": [
+            "localhost:8100"
+          ],
+          "path": [
+            "api",
+            "epubmetadata",
+            "edit"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "book",
+              "type": "file",
+              "src": [
+                "path/to/book.epub"
+              ],
+              "disabled": false
+            },
+            {
+              "key": "cover",
+              "type": "file",
+              "src": [
+                "path/to/cover.jpg"
+              ],
+              "disabled": false
+            },
+            {
+              "key": "title",
+              "value": "Updated Book Title",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "author",
+              "value": "Example Author",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "Updated book description.",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "language",
+              "value": "en",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "publisher",
+              "value": "Example Publisher",
+              "type": "text",
+              "disabled": false
+            }
+          ]
         }
       }
     }
