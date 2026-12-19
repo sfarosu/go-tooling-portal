@@ -19,6 +19,10 @@ body {
     padding-bottom: 2rem;
 }
 
+.main-content h3.text-center.fw-bold {
+    margin-bottom: 1.75rem !important;
+}
+
 /* =========================
    Navbar
    ========================= */
@@ -441,6 +445,22 @@ hr {
     object-fit: contain;
 }
 
+.gif-preview-area {
+    display: flex;
+    min-height: 240px;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.gif-preview-empty {
+    text-align: center;
+}
+
+.gif-content-card {
+    height: 100%;
+}
+
 .gif-drag-handle {
     cursor: grab;
     user-select: none;
@@ -482,6 +502,41 @@ hr {
 .epub-page-control {
     min-width: 2.75rem;
     min-height: 2.5rem;
+}
+
+#base64converter-result .form-label {
+    display: block;
+    text-align: center;
+}
+
+#formatconverter-result .form-label {
+    display: block;
+    text-align: center;
+}
+
+#jsonpretty-result .form-label {
+    display: block;
+    text-align: center;
+}
+
+#urldecoder-result .form-label {
+    display: block;
+    text-align: center;
+}
+
+#gostructgenerator-result .form-label {
+    display: block;
+    text-align: center;
+}
+
+#k8s-registry-secret-result .form-label {
+    display: block;
+    text-align: center;
+}
+
+#k8s-kubeconfig-result .form-label {
+    display: block;
+    text-align: center;
 }
 
 .cli-divider {

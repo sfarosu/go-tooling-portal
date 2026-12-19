@@ -42,14 +42,14 @@
                             hx-ext="json-enc">
                             <!-- Input -->
                             <div class="col-12">
-                                <label for="input" class="form-label">Input</label>
+                                <label for="input" class="form-label text-center d-block">Input</label>
                                 <textarea class="form-control custom-input placeholder-dim" id="input" name="input"
                                     rows="13" placeholder="Hello, world!" required></textarea>
                             </div>
                             <div class="col-12">
                                 <div class="row g-3 align-items-end">
                                     <div class="col-12 col-md-3">
-                                        <label for="operation" class="form-label">Operation</label>
+                                        <label for="operation" class="form-label text-center d-block">Operation</label>
                                         <select class="form-select custom-input" id="operation" name="operation"
                                             required>
                                             <option value="encode">encode</option>
@@ -57,7 +57,7 @@
                                         </select>
                                     </div>
                                     <div class="col-12 col-md-3">
-                                        <label for="format" class="form-label">Format</label>
+                                        <label for="format" class="form-label text-center d-block">Format</label>
                                         <select class="form-select custom-input" id="format" name="format" required>
                                             <option value="standard" selected>standard</option>
                                             <option value="url-compatible">URL</option>
@@ -71,7 +71,20 @@
                         </form>
                     </div>
                     <div class="col-12 col-lg-6">
-                        <div id="base64converter-result"></div>
+                        <div id="base64converter-result">
+                            <div>
+                                <label for="base64converter-result-input" class="form-label">Result</label>
+                                <div class="input-group w-100">
+                                    <textarea class="form-control custom-output" id="base64converter-result-input"
+                                        readonly aria-label="Converted result" rows="13"></textarea>
+                                    <button class="btn btn-graphite" type="button"
+                                        onclick="copyToClipboard('base64converter-result-input')"
+                                        aria-label="Copy result to clipboard" tabindex="-1">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <!-- CLI command alternatives -->

@@ -34,7 +34,7 @@
                             hx-swap="innerHTML"
                             hx-ext="json-enc">
                             <div class="col-12">
-                                <label for="input" class="form-label">JSON or YAML input</label>
+                                <label for="input" class="form-label text-center d-block">JSON or YAML input</label>
                                 <textarea class="form-control custom-input placeholder-dim" id="input"
                                     name="input" rows="25"
                                     placeholder="global:&#10;  unit1: test1&#10;  unit2: test2&#10;  flower: test&#10;env:&#10;  region: reg1&#10;  cloud: aws"
@@ -56,7 +56,20 @@
                         </form>
                     </div>
                     <div class="col-12 col-lg-6">
-                        <div id="gostructgenerator-result"></div>
+                        <div id="gostructgenerator-result">
+                            <div>
+                                <label for="gostructgenerator-result-input" class="form-label">Result</label>
+                                <div class="input-group w-100">
+                                    <textarea class="form-control custom-output" id="gostructgenerator-result-input"
+                                        readonly aria-label="Generated Go struct" rows="25"></textarea>
+                                    <button class="btn btn-graphite" type="button"
+                                        onclick="copyToClipboard('gostructgenerator-result-input')"
+                                        aria-label="Copy generated Go struct" tabindex="-1">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

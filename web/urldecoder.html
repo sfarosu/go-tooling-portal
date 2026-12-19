@@ -41,7 +41,7 @@
                             hx-swap="innerHTML"
                             hx-ext="json-enc">
                             <div class="col-12">
-                                <label for="url" class="form-label">URL to decode</label>
+                                <label for="url" class="form-label text-center d-block">Input</label>
                                 <textarea class="form-control custom-input placeholder-dim" id="url" name="url"
                                     rows="20"
                                     placeholder="https://example.com/foo+bar%21?service=ab%2Bc&amp;product=de%24f&amp;service=second"
@@ -53,7 +53,22 @@
                         </form>
                     </div>
                     <div class="col-12 col-lg-4">
-                        <div id="urldecoder-result"></div>
+                        <div id="urldecoder-result">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold" for="urldecoder-result-input">Decoded URL components</label>
+                                    <div class="input-group w-100">
+                                        <textarea class="form-control custom-output" id="urldecoder-result-input"
+                                            readonly rows="20"></textarea>
+                                        <button class="btn btn-graphite" type="button"
+                                            onclick="copyToClipboard('urldecoder-result-input')"
+                                            title="Copy decoded URL" aria-label="Copy decoded URL">
+                                            <i class="bi bi-clipboard"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

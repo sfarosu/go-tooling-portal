@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="assets/css/styles.css">
     <!-- Custom scripts -->
     <script src="assets/js/common.js"></script>
+    <script src="assets/js/jsonpretty.js" defer></script>
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 </head>
@@ -41,7 +42,7 @@
                             hx-swap="innerHTML"
                             hx-ext="json-enc">
                             <div class="col-12">
-                                <label for="input" class="form-label">Input</label>
+                                <label for="input" class="form-label text-center d-block">Input JSON</label>
                                 <textarea class="form-control custom-input placeholder-dim" id="input" name="input"
                                     rows="28" placeholder='{"name":"Ada","active":true}' required></textarea>
                             </div>
@@ -60,14 +61,37 @@
                                             name="spaces" value="2" min="2" max="9" required>
                                     </div>
                                     <div class="col-12 col-md-3 d-flex justify-content-center">
-                                        <button type="submit" class="btn btn-graphite px-3">Apply</button>
+                                        <button type="submit" class="btn btn-graphite px-3">Prettify</button>
                                     </div>
                                 </div>
                             </div>
                         </form>
                     </div>
                     <div class="col-12 col-lg-6">
-                        <div id="jsonpretty-result"></div>
+                        <div id="jsonpretty-result">
+                            <div>
+                                <label for="jsonpretty-result-input" class="form-label">Result</label>
+                                <div class="input-group w-100">
+                                    <textarea class="form-control custom-output" id="jsonpretty-result-input"
+                                        readonly aria-label="Result JSON" rows="28"></textarea>
+                                    <button class="btn btn-graphite" type="button"
+                                        onclick="copyToClipboard('jsonpretty-result-input')"
+                                        aria-label="Copy result to clipboard" tabindex="-1">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-2 align-items-end">
+                            <div class="col-12 col-md-4">
+                                <label for="jsonpretty-output-filename" class="form-label text-center d-block">Output file name (optional)</label>
+                                <input id="jsonpretty-output-filename" class="form-control custom-input"
+                                    type="text" placeholder="generated.json" autocomplete="off">
+                            </div>
+                            <div class="col-12 col-md-4 d-flex justify-content-center">
+                                <button id="jsonpretty-download" class="btn btn-graphite px-3" type="button" disabled>Download</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

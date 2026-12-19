@@ -35,7 +35,7 @@ func TestGoStructGeneratorHTMX_Success(t *testing.T) {
 		!strings.Contains(rr.Body.String(), "\n    Enabled bool") ||
 		!strings.Contains(rr.Body.String(), `class="input-group w-100"`) ||
 		!strings.Contains(rr.Body.String(), `rows="25"`) ||
-		!strings.Contains(rr.Body.String(), "Generated result") {
+		!strings.Contains(rr.Body.String(), ">Result</label>") {
 		t.Errorf("unexpected HTMX response: %s", rr.Body.String())
 	}
 }

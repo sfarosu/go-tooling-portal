@@ -20,24 +20,25 @@
     <div hx-get="navbar.html" hx-trigger="load"></div>
     <main class="main-content"><div class="container"><div class="mt-2 mb-5">
         <h3 class="text-center fw-bold mb-5" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Edit an EPUB's metadata and cover image, preview your changes, and download the edited book.">EPUB Metadata Editor</h3>
-        <div class="section-box mb-4">
-            <label for="epub-file" class="form-label">EPUB book</label>
-            <div id="epub-drop-area" class="px-4 py-4 text-center mb-3">
-                <div class="row g-3 align-items-center">
-                    <div class="col-12 col-lg-7">
+        <div class="row g-3 align-items-stretch mb-4">
+            <div class="col-12 col-lg-9">
+                <div class="section-box h-100">
+                    <label for="epub-file" class="form-label">EPUB book</label>
+                    <div id="epub-drop-area" class="px-4 py-4 text-center">
                         <i class="bi bi-cloud-arrow-up fs-2" aria-hidden="true"></i>
                         <p>Drop an EPUB here or choose a file to inspect and edit (up to 100 MiB). Files are not retained.</p>
                         <button id="epub-browse" class="btn btn-graphite" type="button">Choose EPUB</button>
                         <input id="epub-file" class="d-none" type="file" accept=".epub,application/epub+zip">
                         <div id="epub-status" class="mt-2" role="status" aria-live="polite"></div>
                     </div>
-                    <div class="col-12 col-lg-5 text-start">
-                        <div id="epub-file-info" class="epub-file-details" hidden>
-                            <div><span class="epub-file-label">File</span><span id="epub-file-name" class="epub-file-value"></span></div>
-                            <div><span class="epub-file-label">Size</span><span id="epub-file-size" class="epub-file-value"></span></div>
-                            <div><span class="epub-file-label">EPUB version</span><span id="epub-file-version" class="epub-file-value"></span></div>
-                        </div>
-                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-3">
+                <div id="epub-file-info" class="section-box epub-file-details h-100">
+                    <div class="form-label">File Metadata</div>
+                    <div><span class="epub-file-label">File</span><span id="epub-file-name" class="epub-file-value"></span></div>
+                    <div><span class="epub-file-label">Size</span><span id="epub-file-size" class="epub-file-value"></span></div>
+                    <div><span class="epub-file-label">EPUB version</span><span id="epub-file-version" class="epub-file-value"></span></div>
                 </div>
             </div>
         </div>
@@ -59,7 +60,6 @@
                             <input id="epub-cover" class="visually-hidden" type="file" accept="image/jpeg,image/png" tabindex="-1" aria-hidden="true">
                         </div>
                     </div>
-                    <button id="epub-download" class="btn btn-graphite mt-4" type="button" disabled>Download edited EPUB</button>
                     <div id="epub-edit-status" class="mt-2" role="status" aria-live="polite"></div>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
@@ -67,6 +67,9 @@
                     <div class="epub-cover-page-frame">
                         <img id="epub-cover-page-image" class="epub-cover-page-image" alt="Book cover artwork" hidden>
                         <div id="epub-cover-page-empty" class="epub-cover-page-empty"><i class="bi bi-image fs-2" aria-hidden="true"></i><div>Cover artwork preview</div></div>
+                    </div>
+                    <div class="d-flex justify-content-center mt-3">
+                        <button id="epub-download" class="btn btn-graphite" type="button" disabled>Download edited EPUB</button>
                     </div>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">

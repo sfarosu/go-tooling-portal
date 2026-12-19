@@ -15,10 +15,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const uploadStatus = document.getElementById('gif-upload-status');
   const status = document.getElementById('gif-generator-status');
   const downloadArea = document.getElementById('gif-generator-download');
+  const previewArea = document.getElementById('gif-preview-area');
+  const previewColumn = document.getElementById('gif-preview-column');
+  const selectedImagesColumn = document.getElementById('gif-selected-images-column');
   if (!form || !imagesInput || !browseButton || !dropArea || !imageList || !backgroundInput ||
       !backgroundButton || !backgroundHint ||
       !transparentBackgroundInput || !delayInput || !loopCountInput || !fileNameInput || !submitButton ||
-      !uploadStatus || !status || !downloadArea) return;
+      !uploadStatus || !status || !downloadArea || !previewArea || !previewColumn || !selectedImagesColumn) return;
 
   let selectedImages = [];
   let previewUrls = [];
@@ -42,6 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function clearDownload() {
     downloadArea.replaceChildren();
+    previewArea.replaceChildren();
+    const empty = document.createElement('div');
+    empty.className = 'gif-preview-empty text-light';
+    empty.textContent = 'Your generated GIF will appear here.';
+    previewArea.append(empty);
     if (downloadUrl) {
       URL.revokeObjectURL(downloadUrl);
       downloadUrl = undefined;
@@ -134,6 +142,9 @@ document.addEventListener('DOMContentLoaded', () => {
       item.append(dragHandle, thumbnail, details, controls);
       imageList.append(item);
     });
+    submitButton.hidden = selectedImages.length < 2;
+    previewColumn.hidden = selectedImages.length < 2;
+    selectedImagesColumn.hidden = selectedImages.length === 0;
   }
 
   function moveImage(fromIndex, insertIndex) {
@@ -290,9 +301,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const preview = document.createElement('img');
       preview.src = downloadUrl;
       preview.alt = `Preview of ${baseName}.gif`;
-      preview.className = 'gif-result-preview mt-3 rounded';
-      downloadArea.append(link, preview);
-      link.click();
+      preview.className = 'gif-result-preview rounded';
+      downloadArea.append(link);
+      previewArea.replaceChildren(preview);
       setStatus('', '');
     } catch (error) {
       setStatus(`GIF generation failed: ${error.message}`, 'text-danger');

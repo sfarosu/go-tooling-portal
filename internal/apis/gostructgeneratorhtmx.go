@@ -37,7 +37,7 @@ type GoStructGeneratorHTMXOutput struct {
 
 var goStructGeneratorResultTmpl = template.Must(template.New("gostructgenerator-result").Parse(`
 <div>
-  <label for="gostructgenerator-result-input" class="form-label">Generated result</label>
+  <label for="gostructgenerator-result-input" class="form-label">Result</label>
   <div class="input-group w-100">
     <textarea class="form-control custom-output" id="gostructgenerator-result-input"
       readonly aria-label="Generated Go struct" rows="25">{{.Result}}</textarea>

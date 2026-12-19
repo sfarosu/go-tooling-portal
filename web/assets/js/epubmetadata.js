@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const editor = document.getElementById('epub-editor');
   const status = document.getElementById('epub-status');
   const editStatus = document.getElementById('epub-edit-status');
-  const fileInfo = document.getElementById('epub-file-info');
   const download = document.getElementById('epub-download');
   const reader = document.getElementById('epub-reader');
   const coverPageImage = document.getElementById('epub-cover-page-image');
@@ -159,7 +158,9 @@ document.addEventListener('DOMContentLoaded', () => {
     showCoverArtwork('');
     download.disabled = true;
     editor.hidden = true;
-    fileInfo.hidden = true;
+    document.getElementById('epub-file-name').textContent = '';
+    document.getElementById('epub-file-size').textContent = '';
+    document.getElementById('epub-file-version').textContent = '';
     clearEditStatus();
     coverInput.value = '';
     coverName.textContent = 'No replacement selected';
@@ -180,7 +181,6 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('epub-file-name').textContent = book.name;
       document.getElementById('epub-file-size').textContent = formatFileSize(book.size);
       document.getElementById('epub-file-version').textContent = data.epubVersion || 'Not specified';
-      fileInfo.hidden = false;
       const sequence = ++previewSequence;
       download.disabled = false;
       try {
